@@ -1,0 +1,1829 @@
+ПРОГРАММНЫЕ СРЕДСТВА СОЗДАНИЯ ИНТЕРНЕТ-ПРИЛОЖЕНИЙ (HTML, CSS, JavaScript)
+Комплексная контрольная работа. Задания 18–35: краткая теория и практика
+================================================================================
+Файл составлен по исходным материалам: «01_ответы_теория_Аккр.docx» и «01_ответы_практика_Аккр.docx» (сокращённая версия).
+В каждом задании: только суть теории, условие и полная HTML-страница с CSS и JS (исправлены склейки Word: newPromise, constsum и др.).
+================================================================================
+
+
+==============================================================================
+ЗАДАНИЕ 18. Связывание CSS; селекторы · maxOfThree
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Три способа подключения CSS: встроенный `style="..."` в теге; внутренний `<style>...</style>` в `<head>`; внешний `<link rel="stylesheet" href="style.css">`. Селекторы: тег `p`, класс `.title`, id `#header`, универсальный `*`, групповой `h1, h2`, потомок `div p`, атрибут `input[type="text"]`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Функция maxOfThree(a, b, c) — максимум из трёх чисел, без Math.max.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №18</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+   <main>
+    <h1>Задание №18</h1>
+    <p>Введите три числа для поиска наибольшего.</p>
+
+    <label for="a">Первое число:</label>
+    <input id="a" type="number" step="any">
+
+    <label for="b">Второе число:</label>
+    <input id="b" type="number" step="any">
+
+    <label for="c">Третье число:</label>
+    <input id="c" type="number" step="any">
+
+    <button onclick="findMaximum()">Найти максимум</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function maxOfThree(a, b, c) {
+    let max=a;
+
+    if(b>max) max=b;
+    if(c>max) max=c;
+
+    return max;
+}
+
+function findMaximum() {
+    const fields=["a", "b", "c"];
+    const values=fields.map(id=>
+        document.getElementById(id).value
+    );
+    const result=document.getElementById("result");
+
+    if(values.some(value=>value.trim() ==="")) {
+        result.textContent="Заполните все поля.";
+        return;
+    }
+
+    const [a, b, c] =values.map(Number);
+
+    if(![a, b, c].every(Number.isFinite)) {
+        result.textContent="Введите корректные числа.";
+        return;
+    }
+
+    result.textContent="Наибольшее число: "+maxOfThree(a, b, c);
+}
+</script>
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 19. Единицы CSS; структура правила · Таблица умножения
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Единицы CSS. Абсолютные: `px`, `cm`, `mm`, `in`, `pt`, `pc`. Относительные: `%` (от родителя), `em` (размер шрифта элемента), `rem` (корневого), `vw`/`vh` (1% ширины/высоты окна), `vmin`/`vmax` (меньшая/большая сторона окна). Правило: `селектор { свойство: значение; ... }` — объявления через `;`, блок в `{}`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. input и кнопка: по вводу N вывести в div таблицу умножения для N от 1 до 10.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №19</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №19</h1>
+    <p>Введите число N для построения таблицы умножения.</p>
+
+    <label for="number">Число N:</label>
+    <input id="number" type="number" step="1">
+    <button onclick="showTable()">Показать таблицу</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function showTable() {
+    const value=document.getElementById("number").value;
+    const n=Number(value);
+    const result=document.getElementById("result");
+
+    if(value.trim() ===""||!Number.isInteger(n)) {
+        result.textContent="Введите целое число.";
+        return;
+    }
+
+    let html="<h3>Таблица умножения для "+n+"</h3>";
+
+    for(let i=1; i<=10; i++) {
+        html+=n+" × "+i+" = "+(n*i) +"<br>";
+    }
+
+    result.innerHTML=html;
+}
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 20. Flexbox · Подсчёт символов и слов
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Flexbox — гибкая раскладка: `display: flex`. Свойства контейнера: `flex-direction` (направление), `justify-content` (по главной оси), `align-items` (по поперечной), `flex-wrap` (перенос), `gap` (промежутки). Свойства элементов: `flex-grow`, `flex-shrink`, `flex-basis`, `align-self`. Пример: `.container { display: flex; justify-content: space-between; align-items: center; gap: 10px; }`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Поле ввода текста: в реальном времени считать количество символов и слов, выводить под полем.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №20</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №20</h1>
+    <p>Введите текст. Количество символов и слов будет подсчитываться автоматически.</p>
+
+    <label for="textInput">Введите текст:</label>
+    <textarea id="textInput"rows="5" placeholder="Начните вводить текст..."></textarea>
+
+    <div id="result">
+        Символов: 0<br>
+        Слов: 0
+    </div>
+</main>
+
+<script>
+const textInput= document.getElementById("textInput");
+const result= document.getElementById("result");
+
+textInput.addEventListener("input", function() {
+    const text=textInput.value;
+    const characters=text.length;
+
+    const trimmed=text.trim();
+    const words=trimmed===""
+        ?0
+        :trimmed.split(/\s+/).length;
+
+    result.innerHTML=
+        "Символов: "+characters+"<br>"+
+        "Слов: "+words;
+});
+</script>
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 21. CSS-анимация · Клик переносит li в конец
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+CSS-анимация: `@keyframes имя { from {...} to {...} }` — этапы; свойства `animation-name`, `animation-duration`, `animation-delay`, `animation-iteration-count`, `animation-direction`, `animation-timing-function`, `animation-fill-mode`, `animation-play-state`. `transition: свойство время` — плавный переход при изменении (например, `:hover`). Пример: `.box { transition: transform .4s; } .box:hover { transform: scale(1.2); }`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Список ul из 5 li: клик по элементу переносит его в конец списка.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №21</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №21</h1>
+    <p>Нажмите на любой пункт списка, чтобы переместить его в конец.</p>
+
+    <label for="newItem">Новый пункт списка:</label>
+    <input id="newItem" type="text" placeholder="Введите текст">
+    <button id="addButton">Добавить пункт</button>
+
+    <ul id="list">
+        <li>Первый элемент</li>
+        <li>Второй элемент</li>
+        <li>Третий элемент</li>
+        <li>Четвёртый элемент</li>
+        <li>Пятый элемент</li>
+    </ul>
+    <div id="result"></div>
+</main>
+
+<script>
+// Перемещение выбранного элемента в конец списка
+const list= document.getElementById("list");
+const result= document.getElementById("result");
+
+list.addEventListener("click", function(event) {
+    if(event.target.tagName ==="LI") {
+        list.appendChild(event.target);
+        result.textContent="Элемент перемещён в конец списка.";
+    }
+});
+
+// Добавление нового элемента
+document.getElementById("addButton").addEventListener("click", function() {
+    const input=document.getElementById("newItem");
+    const text=input.value.trim();
+
+    if(text==="") {
+        result.textContent="Введите текст элемента.";
+        return;
+    }
+
+    const li=document.createElement("li");
+    li.textContent=text;
+    list.appendChild(li);
+    input.value ="";
+    result.textContent="Новый элемент добавлен.";
+});
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 22. Наследование в JavaScript · Случайное число и фон
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Наследование — один класс/объект получает свойства и методы другого. В JavaScript основано на прототипах: если свойства нет в объекте, поиск идёт по цепочке прототипов. В классах: `class Dog extends Animal`, конструктор наследника вызывает `super(...)`; методы переопределяются. Пример: `class Dog extends Animal { speak() { return this.name + " лает"; } }`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Кнопка «Случайное число»: 1–100; чётное → фон синий, нечётное → зелёный.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №22</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №22</h1>
+    <p>Нажмите кнопку для генерации случайного числа.</p>
+
+    <button id="randomButton">Случайное число</button>
+    <div id="result"></div>
+</main>
+
+<script>
+const button= document.getElementById("randomButton");
+const result= document.getElementById("result");
+
+button.addEventListener("click", function() {
+
+    const number=Math.floor(Math.random() *100) +1;
+
+    if(number%2===0) {
+        document.body.style.backgroundColor="lightblue";
+    } else{
+        document.body.style.backgroundColor="lightgreen";
+    }
+
+    result.textContent="Случайное число: "+number+
+        (number%2===0?". Число чётное.":". Число нечётное.");
+});
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 23. Преобразование типов; setTimeout · Кнопка меняет текст
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Преобразование типов JS. Явное: `Number(x)`, `String(x)`, `Boolean(x)`, `parseInt(x)`, `parseFloat(x)`. Неявное — при операциях: `"5" + 2 = "52"`, `"5" - 2 = 3`. Строгое сравнение без приведения — `===`/`!==`. `setTimeout(fn, delay)` — выполнить `fn` один раз через `delay` мс; `clearTimeout(id)` — отменить; остальной код продолжает выполняться. Пример: `setTimeout(() => console.log("2 сек"), 2000);`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Кнопка при каждом нажатии меняет текст по кругу: «Привет» → «Пока» → «Снова привет».
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №23</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №23</h1>
+    <p>Нажимайте кнопку, чтобы менять её надпись по кругу.</p>
+
+    <button id="changeButton">Привет</button>
+    <div id="result"></div>
+
+</main>
+
+<script>
+const button= document.getElementById("changeButton");
+const result= document.getElementById("result");
+
+const phrases= ["Привет", "Пока", "Снова привет"];
+let index = 0;
+
+button.addEventListener("click", function() {
+    index=(index+1) %phrases.length;
+    button.textContent=phrases[index];
+
+    result.textContent="Изменение надписи для пользователя: " +"Текст кнопки изменён.";
+});
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 24. Структура HTML; таблицы · Max/Min в массиве
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Структура HTML: `<!DOCTYPE html>`, `<html>`, `<head>` (метаданные, `<title>`, `<meta charset="UTF-8">`), `<body>` (видимое содержимое). Таблица: `<table>`, `<tr>` — строка, `<td>` — ячейка, `<th>` — заголовочная ячейка, `<caption>`, `<thead>`/`<tbody>`/`<tfoot>`. Объединение ячеек: `colspan` — по горизонтали, `rowspan` — по вертикали.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Ввод массива из 10 чисел; max и min заменить на Max и Min; вывести исходный и новый массивы.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №24</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+<h1>Задание №24</h1>
+<p>Введите ровно 10 чисел через пробел.</p>
+
+<label for="numbers">Массив из 10 чисел:</label>
+<input id="numbers" type="text" placeholder="Например: 4 8 2 9 1 5 7 3 6 10">
+
+<button onclick="processArray()">Обработать массив</button>
+<div id="result"></div>
+
+</main>
+
+<script>
+function processArray() {
+    const value=document.getElementById("numbers").value.trim();
+    const result=document.getElementById("result");
+
+    if(value==="") {
+        result.textContent="Введите числа.";
+        return;
+    }
+    const arr=value.split(/\s+/).map(Number);
+
+    if(arr.length!==10||arr.some(n=>!Number.isFinite(n))) {
+        result.textContent="Необходимо ввести ровно 10 чисел.";
+        return;
+    }
+
+    const max=Math.max(...arr);
+    const min=Math.min(...arr);
+
+    const newArr=arr.map(n=>{
+        if(n===max) return"Max";
+        if(n===min) return"Min";
+        return n;
+    });
+
+    result.innerHTML=
+        "Исходный массив: "+arr.join(", ") +
+        "<br>Новый массив: "+newArr.join(", ");
+}
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 25. События JS; обработчики · Кнопка-счётчик
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+События JS. Типы: мышь (`click`, `dblclick`, `mouseover`, `mouseout`), клавиатура (`keydown`, `keyup`), формы (`submit`, `change`, `input`, `focus`, `blur`), окно (`load`, `resize`, `scroll`), буфер (`copy`, `paste`). Способы назначить: `onclick="fn()"` в HTML; `el.onclick = fn`; `el.addEventListener("click", fn)` — лучший (несколько обработчиков). Объект `event`: `type`, `target`, `preventDefault()`, `stopPropagation()`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Кнопка-счётчик с текстом «0»: каждый клик увеличивает число на 1 и отображает его на кнопке.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №25</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №25</h1>
+    <p>Нажимайте кнопку. Счётчик будет увеличиваться на единицу.</p>
+
+    <button id="counterButton">0</button>
+    <div id="result">Количество нажатий: 0</div>
+</main>
+
+<script>
+let count= 0;
+
+const button= document.getElementById("counterButton");
+const result= document.getElementById("result");
+
+button.addEventListener("click", function() {
+    count++;
+button.textContent=count;
+
+result.textContent="Количество нажатий: "+count;
+});
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 26. Promise: состояния, then/catch · Промис с задержкой
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+`Promise` — объект результата асинхронной операции. Состояния: `pending` → `fulfilled` (`resolve`) или `rejected` (`reject`); после завершения не меняется. Создание: `new Promise((resolve, reject) => { ... })`. Обработка: `.then(result => ...)` — успех, `.catch(err => ...)` — ошибка, `.finally(...)`. `then` возвращает новый промис — цепочка вызовов.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Promise: через заданную пользователем задержку (setTimeout) вернуть сумму введённых чисел; обработать then/catch и вывести на страницу.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №26</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №26</h1>
+    <p>Введите два числа и задержку в секундах. После ожидания программа вычислит сумму.</p>
+
+    <label for="a">Первое число:</label>
+    <input id="a" type="number" step="any">
+
+    <label for="b">Второе число:</label>
+    <input id="b" type="number" step="any">
+
+    <label for="delay">Задержка (секунды):</label>
+    <input id="delay" type="number" min="0" max="60" step="1" value="2">
+
+    <button onclick="calculate()">Вычислить</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function calculate() {
+    const aValue=document.getElementById("a").value;
+    const bValue=document.getElementById("b").value;
+    const delayValue=document.getElementById("delay").value;
+    const result=document.getElementById("result");
+
+    if(aValue===""||bValue===""||delayValue==="") {
+        result.textContent="Заполните все поля.";
+        return;
+    }
+
+    const a=Number(aValue);
+    const b=Number(bValue);
+    const delay=Number(delayValue);
+
+    if(!Number.isFinite(a) ||!Number.isFinite(b) ||
+        !Number.isInteger(delay) ||delay<0||delay>60) {
+        result.textContent="Проверьте введённые значения.";
+        return;
+    }
+
+    result.textContent="Выполняется вычисление...";
+
+    const promise = new Promise((resolve, reject) =>{
+        setTimeout(() =>{
+            const sum = a + b;
+
+            if(Number.isFinite(sum)) {
+                resolve(sum);
+            } else{
+                reject("Не удалось вычислить сумму.");
+            }
+        }, delay*1000);
+    });
+
+    promise
+        .then(sum=>{
+            result.textContent="Сумма чисел: "+sum;
+        })
+        .catch(error=>{
+            result.textContent="Ошибка: "+error;
+        });
+}
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 27. Узлы DOM; методы поиска · Трёхзначные с цифрой
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+DOM — дерево объектов документа. Узлы: `Document`, `Element`, `Text`, `Comment`, `DocumentType`, `Attribute`. Поиск: `getElementById(id)` — элемент или `null`; `querySelector(css)` — первый по CSS-селектору или `null`; `querySelectorAll(css)` — все совпадения, статический `NodeList`. Через DOM страница меняется без перезагрузки.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Все трёхзначные числа, содержащие введённую цифру; вывести в 3 равных столбца.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №27</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+#numbersGrid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+}
+#numbersGridspan{
+    padding: 4px;
+    background: #e8f0f8;
+    text-align: center;
+}
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №27</h1>
+    <p>Введите цифру от 0 до 9. Программа найдёт все трёхзначные числа с этой цифрой.</p>
+
+    <label for="digit">Искомая цифра:</label>
+    <input id="digit" type="number" min="0" max="9">
+    <button onclick="findNumbers()">Найти числа</button>
+
+    <div id="result"></div>
+
+</main>
+
+<script>
+function findNumbers() {
+    const value=document.getElementById("digit").value;
+    const result=document.getElementById("result");
+
+    if(value===""||!/^[0-9]$/.test(value)) {
+        result.textContent="Введите одну цифру от 0 до 9.";
+        return;
+    }
+
+    let html='<div id="numbersGrid">';
+
+    for(let i=100; i<=999; i++) {
+        if(String(i).includes(value)) {
+            html+="<span>"+i+"</span>";
+        }
+    }
+
+    html+="</div>";
+    result.innerHTML=html;
+}
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 28. Объекты браузера; window · Анаграмма javascript
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+BOM — объектная модель браузера. Объекты: `window` (окно, глобальный объект), `document`, `navigator` (сведения о браузере), `location` (адрес, переходы), `history` (история). У `window`: `alert/confirm/prompt`, `setTimeout/setInterval` и `clearTimeout/clearInterval`, `open/close`, `innerWidth/innerHeight`. Примеры: `location.href`, `history.back()`, `window.innerWidth`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Проверить, является ли введённая строка анаграммой слова «javascript» (без учёта регистра); результат — в отдельном окне браузера.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №28</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+
+    <h1>Задание №28</h1>
+    <p>Введите слово или набор букв для проверки анаграммы слова javascript.</p>
+
+    <label for="word">Проверяемая строка:</label>
+    <input id="word" type="text" placeholder="Введите строку">
+
+    <button onclick="checkAnagram()">Проверить</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function normalize(str) {
+    return str.toLowerCase().replace(/[^a-z]/g, "").split("").sort().join("");
+}
+
+function checkAnagram() {
+    const value=document.getElementById("word").value.trim();
+    const result=document.getElementById("result");
+
+    if(value==="") {
+        result.textContent="Введите строку.";
+        return;
+    }
+
+    const target=normalize("javascript");
+    const entered=normalize(value);
+
+    const message=entered===target&&entered!==""
+        ?"Строка является анаграммой слова javascript."
+        :"Строка не является анаграммой слова javascript.";
+
+    result.textContent=message;
+
+    const newWindow=window.open("", "_blank", "width=450,height=250");
+
+    if(newWindow) {
+        newWindow.document.write(
+            "<!DOCTYPE html><html lang='ru'><head>"+
+            "<meta charset='UTF-8'><title>Результат проверки</title>"+
+            "</head><body><h2>"+message+"</h2></body></html>"
+        );
+        newWindow.document.close();
+    } else{
+        result.textContent+=" Новое окно заблокировано браузером.";
+    }
+}
+</script>
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 29. BOM: объектная модель браузера · Числа Фибоначчи
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+BOM даёт JavaScript доступ к возможностям браузера вне HTML: `window` — главное окно и глобальные функции; `navigator` — браузер и ОС; `location` — URL, `reload()`, переход; `history` — `back()`, `forward()`; `screen` — экран; `document` — DOM. Нужна для навигации, таймеров, диалогов, получения параметров устройства и браузера.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Ввести N → вывести первые N чисел Фибоначчи.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №29</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+   </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №29</h1>
+    <p>Введите количество чисел Фибоначчи для вывода.</p>
+
+    <label for="n">Количество чисел N:</label>
+    <input id="n" type="number" min="1" max="78">
+    <button onclick="showFibonacci()">Показать последовательность</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function showFibonacci() {
+    const value=document.getElementById("n").value;
+    const n=Number(value);
+    const result=document.getElementById("result");
+
+    if(value===""||!Number.isInteger(n) ||n<1||n>78) {
+        result.textContent="Введите целое число от 1 до 78.";
+        return;
+    }
+
+    const numbers=[];
+    let a=0;
+    let b=1;
+
+    for(let i=0; i<n; i++) {
+        numbers.push(a);
+
+        const next=a+b;
+        a=b;
+        b=next;
+    }
+
+    result.textContent="Числа Фибоначчи: "+numbers.join(", ");
+}
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 30. Создание объектов; доступ к свойствам · Список цветов
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Способы создания объекта: литерал `{ name: "Анна", age: 20 }`; `new Object()`; функция-конструктор `function User(name) { this.name = name; }`; `class User { constructor(name) { ... } }`; `Object.create(proto)`. Доступ к свойствам: точка `obj.name` — имя известно и является допустимым идентификатором; квадратные скобки `obj["group number"]` — пробелы, спецсимволы, или переменная `obj[key]` — динамическое имя.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Выпадающий список цветов: при выборе меняется цвет текста заголовка.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №30</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+     </style>
+</head>
+<body>
+
+<main>
+    <h1id="title">Задание №30</h1>
+    <p>Выберите цвет из выпадающего списка, чтобы изменить цвет заголовка.</p>
+
+    <label for="color">Выберите цвет:</label>
+    <select id="color">
+        <option value="">Выберите цвет</option>
+        <option value="red">Красный</option>
+        <option value="blue">Синий</option>
+        <option value="green">Зелёный</option>
+        <option value="orange">Оранжевый</option>
+        <option value="purple">Фиолетовый</option>
+    </select>
+
+    <div id="result">Цвет заголовка не изменён.</div>
+
+</main>
+
+<script>
+const colorSelect= document.getElementById("color");
+const title= document.getElementById("title");
+const result= document.getElementById("result");
+
+colorSelect.addEventListener("change", function() {
+    const color=colorSelect.value;
+
+    if(color==="") {
+        result.textContent="Выберите цвет.";
+        return;
+    }
+
+    title.style.color=color;
+    result.textContent="Цвет заголовка изменён.";
+});
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 31. Клиентское хранение данных · Случайный цвет квадрата
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Клиентское хранение: `Cookies` — ~4 КБ, до истечения, отправляются серверу (сессии); `localStorage` — 5–10 МБ, до удаления, в пределах origin (тема, настройки); `sessionStorage` — ~5 МБ, до закрытия вкладки (данные формы); `IndexedDB` — большие структурированные данные, до удаления; `Cache API` — кэш ресурсов HTML/CSS/JS. Выбор — по объёму, времени жизни и назначению данных.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Кнопка «Сгенерировать цвет»: белый квадрат с чёрной обводкой плавно меняет цвет на случайный.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №31</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №31</h1>
+    <p>Нажмите кнопку, чтобы изменить цвет квадрата.</p>
+
+    <label for="duration">Длительность перехода (секунды):</label>
+    <input type="number" id="duration" value="1" min="0" max="10" step="0.5">
+
+    <button id="generate">Сгенерировать цвет</button>
+
+    <div id="square"></div>
+    <p id="result">Цвет ещё не сгенерирован.</p>
+</main>
+
+<script>
+    const square= document.getElementById("square");
+    const duration= document.getElementById("duration");
+    const result= document.getElementById("result");
+
+    square.style.width= "150px";
+    square.style.height= "150px";
+    square.style.backgroundColor= "white";
+    square.style.border= "2px solid black";
+
+    document.getElementById("generate").addEventListener("click", function() {
+        const time = Number(duration.value);
+
+        if(duration.value ===""||!Number.isFinite(time) ||
+            time<0||time>10) {
+            result.textContent="Введите время от 0 до 10 секунд.";
+            return;
+        }
+
+        const color = "#" + Math.floor(Math.random() *16777215)
+            .toString(16).padStart(6, "0");
+
+        square.style.transition=`background-color ${time}s`;
+        square.style.backgroundColor=color;
+        result.textContent="Новый цвет: "+color;
+    });
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 32. Медиа-запросы CSS · Генератор пароля
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Медиа-запрос: `@media (условие) { ... }` — стили для параметров устройства или окна (ширина, высота, ориентация). Пример: `@media (max-width: 600px) { h1 { font-size: 22px; } body { background: lightyellow; } }` — при ширине окна ≤ 600px. Обеспечивают адаптивность: разная раскладка и размеры на ПК, планшете и смартфоне без отдельных версий страницы.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Генератор пароля заданного размера: обязательно маленькая и большая буквы, цифра и спецсимвол.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №32</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №32</h1>
+    <p>Укажите длину пароля (от 4 до 30 символов).</p>
+
+    <label for="length">Длина пароля:</label>
+    <input type="number" id="length" value="8" min="4" max="30">
+
+    <button id="generate">Создать пароль</button>
+    <p id="result">Здесь появится пароль.</p>
+</main>
+
+<script>
+    const lower= "abcdefghijklmnopqrstuvwxyz";
+    const upper= "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const digits= "0123456789";
+    const symbols= "!@#$%^&*";
+
+    document.getElementById("generate").addEventListener("click", function() {
+        const field=document.getElementById("length");
+        const n=Number(field.value);
+        const result=document.getElementById("result");
+
+        if(field.value ===""||!Number.isInteger(n) ||
+            n<4||n>30) {
+            result.textContent="Введите целое число от 4 до 30.";
+            return;
+        }
+
+        const all=lower+upper+digits+symbols;
+        let password=[
+            lower[Math.floor(Math.random() *lower.length)],
+            upper[Math.floor(Math.random() *upper.length)],
+            digits[Math.floor(Math.random() *digits.length)],
+            symbols[Math.floor(Math.random() *symbols.length)]
+        ];
+
+        while(password.length<n) {
+            password.push(all[Math.floor(Math.random() *all.length)]);
+        }
+
+        // Перемешивание символов пароля
+        password.sort(() =>Math.random() -0.5);
+
+        result.textContent="Сгенерированный пароль: "+password.join("");
+    });
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 33. Адаптивная вёрстка · Самый частый символ
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Адаптивная вёрстка — страница подстраивается под размеры экрана. `Mobile First` — сначала стили для мобильных, затем медиа-запросами расширяют для больших экранов. `Desktop First` — сначала версия для ПК, затем упрощают для меньших. Используют относительные единицы `%`, `rem`, `vw` и медиа-запросы. Пример: `.cards { display: flex; } .card { width: 50%; } @media (max-width: 600px) { .cards { flex-direction: column; } .card { width: 100%; } }`.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Форма с textarea: найти самый частый символ текста и вывести его в абзац.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №33</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №33</h1>
+     <form id="textForm">
+        <label for="sourceText">Введите текст:</label>
+        <textarea id="sourceText"rows="5"cols="45"
+                  placeholder="Введите текст..."></textarea>
+        <button type="submit">Найти символ</button>
+    </form>
+
+    <p id="result">Результат появится здесь.</p>
+</main>
+
+<script>
+    document.getElementById("textForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const text=document.getElementById("sourceText").value;
+        const result=document.getElementById("result");
+
+        if(text.trim() ==="") {
+            result.textContent="Введите непустой текст.";
+            return;
+        }
+
+        const symbols=Array.from(text);
+        const counts={};
+
+        for(const char of symbols) {
+            counts[char] =(counts[char] ||0) +1;
+        }
+
+        let maxChar=symbols[0];
+        let maxCount=0;
+
+        for(const char of symbols) {
+            if(counts[char] >maxCount) {
+                maxCount=counts[char];
+                maxChar=char;
+            }
+        }
+
+        result.textContent=
+            `Самый частый символ: "${maxChar}". Количество: ${maxCount}.`;
+    });
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 34. Методы поиска DOM; createElement/appendChild · Изменить div
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Методы поиска DOM: `getElementById(id)` — элемент или `null`; `getElementsByClassName(cls)`, `getElementsByTagName(tag)` — живые `HTMLCollection`; `getElementsByName(name)`; `querySelector(css)` — первый по CSS-селектору; `querySelectorAll(css)` — все совпадения, статический `NodeList`. Изменение DOM: `document.createElement(tag)` — создать элемент; `parent.appendChild(el)` — добавить в конец; `parent.removeChild(el)` — удалить.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. div с идентификатором: функция по кнопке меняет его текстовое содержимое методами DOM.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №34</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №34</h1>
+
+    <label for="newText">Введите новый текст:</label>
+    <input type="text" id="newText" placeholder="Новый текст">
+
+    <button id="changeButton">Изменить текст</button>
+
+    <div id="message">Исходное содержимое элемента.</div>
+    <p id="result"></p>
+</main>
+
+<script>
+    function changeText() {
+        const input=document.getElementById("newText");
+        const message=document.getElementById("message");
+        const result=document.getElementById("result");
+
+        if(input.value.trim() ==="") {
+            result.textContent="Введите текст.";
+            return;
+        }
+
+        message.textContent=input.value;
+        result.textContent="Содержимое элемента изменено.";
+    }
+
+    document.getElementById("changeButton")
+        .addEventListener("click", changeText);
+</script>
+
+</body>
+</html>
+
+
+==============================================================================
+ЗАДАНИЕ 35. Семантическая разметка HTML · Добавление книги
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Семантическая разметка — теги отражают смысл содержимого: `<header>` (шапка), `<nav>` (навигация), `<main>` (основное содержимое), `<section>` (тематический раздел), `<article>` (самостоятельная публикация), `<aside>` (доп. информация), `<footer>` (подвал), `<figure>`/`<figcaption>` (иллюстрация с подписью). Помогает браузерам, поисковым системам и программам чтения с экрана.
+
+=== ПРАКТИКА (HTML/CSS/JS) ===
+
+Условие: HTML+CSS: 5 разных стилей, строгая структура; ввод в поля, вывод на страницу.
+Задача. Форма: ввод названия книги и автора → кнопка «Добавить» → новый article в section, счётчик в aside +1.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №35</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №35</h1>
+
+    <label for="bookTitle">Название книги:</label>
+    <input type="text" id="bookTitle" placeholder="Название книги">
+
+    <label for="bookAuthor">Автор:</label>
+    <input type="text" id="bookAuthor" placeholder="Имя автора">
+
+    <button id="addBook">Добавить</button>
+
+    <aside>
+        Количество книг: <span id="counter">0</span>
+    </aside>
+
+    <section id="bookList">
+        <h2>Добавленные книги</h2>
+    </section>
+
+    <p id="result"></p>
+</main>
+
+<script>
+    let count= 0;
+
+    document.getElementById("addBook").addEventListener("click", function() {
+        const title=document.getElementById("bookTitle").value.trim();
+        const author=document.getElementById("bookAuthor").value.trim();
+        const result=document.getElementById("result");
+
+        if(title===""||author==="") {
+            result.textContent="Заполните оба поля.";
+            return;
+        }
+
+        const article=document.createElement("article");
+
+        const heading=document.createElement("h3");
+        heading.textContent=title;
+
+        const paragraph=document.createElement("p");
+        paragraph.textContent="Автор: "+author;
+
+        article.appendChild(heading);
+        article.appendChild(paragraph);
+
+        document.getElementById("bookList").appendChild(article);
+
+        count++;
+        document.getElementById("counter").textContent=count;
+
+        document.getElementById("bookTitle").value ="";
+        document.getElementById("bookAuthor").value ="";
+        result.textContent="Книга добавлена.";
+    });
+</script>
+
+</body>
+</html>

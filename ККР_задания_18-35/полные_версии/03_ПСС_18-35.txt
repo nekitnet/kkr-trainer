@@ -1,0 +1,2280 @@
+ПРОГРАММНЫЕ СРЕДСТВА СОЗДАНИЯ ИНТЕРНЕТ-ПРИЛОЖЕНИЙ (HTML, CSS, JavaScript)
+Комплексная контрольная работа. Задания 18–35: теория и практика
+================================================================================
+Файл составлен по исходным материалам: «01_ответы_теория_Аккр.docx» и «01_ответы_практика_Аккр.docx».
+В каждом задании: теория (ответы на теоретические вопросы) и практика (полная HTML-страница с CSS и JS).
+Примечание: в исходном файле практики из-за автозамены Word были написаны Const/Function/Let с большой буквы —
+исправлено на const/function/let; также исправлены склеенные атрибуты HTML (type="number"id=...),
+слитые слова в JS (returnmax, charofsymbols и т.п.) и CSS (margin: 6px0 → margin: 6px 0).
+================================================================================
+
+==============================================================================
+ЗАДАНИЕ 18. Связывание CSS; селекторы · maxOfThree
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Назовите способы связывания таблиц стилей с HTML-документом.
+Существует три способа:
+	•	Встроенные стили — атрибут styleнепосредственно в HTML-элементе.
+	•	Внутренние стили — тег <style>внутри раздела <head>.
+	•	Внешние стили — отдельный CSS-файл, подключённый через <link>.
+2. Раскройте способы связывания таблиц стилей с HTML-документом.
+Встроенный стиль:
+<p style="color: red;">Красный текст</p>
+Применяется к одному элементу, удобен для единичных изменений.
+Внутренняя таблица стилей:
+<head> <style> p { color: blue; } </style> </head>
+Стили размещаются в самом HTML-документе и применяются к элементам этой страницы.
+Внешняя таблица стилей:
+<link rel="stylesheet" href="style.css">
+Правила хранятся в отдельном файле. Такой способ удобен для оформления нескольких страниц сайта и централизованного изменения дизайна.
+3. Опишите селекторы в языке CSS.
+Селекторы определяют, к каким HTML-элементам применяются CSS-правила.
+Основные виды:
+	•	По тегу: p { color: red; }.
+	•	По классу: .title { color: blue; }.
+	•	По идентификатору: #header { height: 100px; }.
+	•	Универсальный: * { margin: 0; }.
+	•	Групповой: h1, h2 { color: green; }.
+	•	По вложенности: div p { color: gray; }.
+	•	По атрибуту: input[type="text"] { ... }.
+Например, .titleприменяется ко всем элементам с классом title, а #header— к элементу с уникальным идентификатором header. Селекторы позволяют оформлять нужные элементы без изменения HTML-разметки.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №18</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+   <main>
+    <h1>Задание №18</h1>
+    <p>Введите три числа для поиска наибольшего.</p>
+
+    <label for="a">Первое число:</label>
+    <input id="a" type="number" step="any">
+
+    <label for="b">Второе число:</label>
+    <input id="b" type="number" step="any">
+
+    <label for="c">Третье число:</label>
+    <input id="c" type="number" step="any">
+
+    <button onclick="findMaximum()">Найти максимум</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function maxOfThree(a, b, c) {
+    let max=a;
+
+    if(b>max) max=b;
+    if(c>max) max=c;
+
+    return max;
+}
+
+function findMaximum() {
+    const fields=["a", "b", "c"];
+    const values=fields.map(id=>
+        document.getElementById(id).value
+    );
+    const result=document.getElementById("result");
+
+    if(values.some(value=>value.trim() ==="")) {
+        result.textContent="Заполните все поля.";
+        return;
+    }
+
+    const [a, b, c] =values.map(Number);
+
+    if(![a, b, c].every(Number.isFinite)) {
+        result.textContent="Введите корректные числа.";
+        return;
+    }
+
+    result.textContent="Наибольшее число: "+maxOfThree(a, b, c);
+}
+</script>
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 19. Единицы CSS; структура правила · Таблица умножения
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Перечислите возможные единицы измерения в CSS.
+Единицы измерения CSS делятся на две основные группы.
+Абсолютные:
+	•	px— пиксели;
+	•	cm— сантиметры;
+	•	mm— миллиметры;
+	•	in— дюймы;
+	•	pt— пункты;
+	•	pc— пики.
+Относительные:
+	•	%— процент от соответствующего значения родительского или содержащего элемента;
+	•	em— относительно размера шрифта элемента;
+	•	rem— относительно размера шрифта корневого элемента;
+	•	vw— 1% ширины области просмотра;
+	•	vh— 1% высоты области просмотра;
+	•	vmin, vmax— относительно меньшей или большей стороны области просмотра.
+2. Изложите базовую структуру правила CSS.
+CSS-правило состоит из селектора и блока объявлений.
+Общий синтаксис:
+селектор { свойство: значение; свойство: значение; }
+Например:
+p { color: blue; font-size: 18px; }
+	•	p— селектор, определяющий абзацы;
+	•	colorи font-size— свойства;
+	•	blueи 18px— значения свойств.
+Каждое объявление завершается точкой с запятой, а блок правил заключается в фигурные скобки.
+3. Проанализируйте абсолютные и относительные единицы измерения в CSS.
+Абсолютные единицы задают фиксированную величину. Например, 20px обозначает размер в CSS-пикселях. Они удобны, когда требуется точный размер элемента.
+Относительные единицы зависят от других параметров: размера шрифта, родительского элемента или области просмотра. Например, 2em зависит от размера шрифта элемента, 2rem— от корневого размера шрифта, а 50% задаёт половину соответствующего размера контейнера.
+Пример:
+.container { width: 80%; font-size: 1rem; padding: 2em; }
+Относительные единицы удобны для адаптивной вёрстки, поскольку позволяют интерфейсу гибко изменяться при изменении размеров экрана или шрифта.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №19</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №19</h1>
+    <p>Введите число N для построения таблицы умножения.</p>
+
+    <label for="number">Число N:</label>
+    <input id="number" type="number" step="1">
+    <button onclick="showTable()">Показать таблицу</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function showTable() {
+    const value=document.getElementById("number").value;
+    const n=Number(value);
+    const result=document.getElementById("result");
+
+    if(value.trim() ===""||!Number.isInteger(n)) {
+        result.textContent="Введите целое число.";
+        return;
+    }
+
+    let html="<h3>Таблица умножения для "+n+"</h3>";
+
+    for(let i=1; i<=10; i++) {
+        html+=n+" × "+i+" = "+(n*i) +"<br>";
+    }
+
+    result.innerHTML=html;
+}
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 20. Flexbox · Подсчёт символов и слов
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Назовите назначение технологии flexbox.
+Flexbox (Flexible Box Layout) — технология CSS для гибкого расположения элементов в контейнере. Она позволяет выравнивать элементы по горизонтали и вертикали, распределять свободное пространство, управлять порядком и размерами элементов.
+2. Изложите возможности технологии flexbox.
+Для создания flex-контейнера используется свойство:
+.container { display: flex; }
+Основные свойства контейнера:
+	•	flex-direction— направление расположения элементов;
+	•	justify-content— распределение элементов по главной оси;
+	•	align-items— выравнивание по поперечной оси;
+	•	flex-wrap— перенос элементов на новую строку;
+	•	gap— расстояние между элементами.
+Основные свойства элементов:
+	•	flex-grow— способность увеличиваться;
+	•	flex-shrink— способность уменьшаться;
+	•	flex-basis— исходный размер;
+	•	align-self— индивидуальное выравнивание.
+3. Прокомментируйте использование flexbox для позиционирования элементов, приведите пример.
+Flexbox удобно использовать для создания меню, карточек, панелей и выравнивания содержимого.
+Пример:
+<div class="container">
+<div>Первый</div>
+<div>Второй</div>
+<div>Третий</div>
+</div>
+.container {
+display: flex;
+justify-content: space-around;
+align-items: center;
+gap: 15px;
+}
+display: flex включает гибкую модель расположения. justify-content: space-around распределяет свободное пространство вокруг элементов, align-items: center выравнивает их по поперечной оси, а gap задаёт промежутки.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №20</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №20</h1>
+    <p>Введите текст. Количество символов и слов будет подсчитываться автоматически.</p>
+
+    <label for="textInput">Введите текст:</label>
+    <textarea id="textInput"rows="5" placeholder="Начните вводить текст..."></textarea>
+
+    <div id="result">
+        Символов: 0<br>
+        Слов: 0
+    </div>
+</main>
+
+<script>
+const textInput= document.getElementById("textInput");
+const result= document.getElementById("result");
+
+textInput.addEventListener("input", function() {
+    const text=textInput.value;
+    const characters=text.length;
+
+    const trimmed=text.trim();
+    const words=trimmed===""
+        ?0
+        :trimmed.split(/\s+/).length;
+
+    result.innerHTML=
+        "Символов: "+characters+"<br>"+
+        "Слов: "+words;
+});
+</script>
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 21. CSS-анимация · Клик переносит li в конец
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Перечислите свойства и правила CSS для создания анимации.
+Основные свойства и правила:
+	•	@keyframes— определяет этапы анимации;
+	•	animation-name— имя анимации;
+	•	animation-duration— продолжительность;
+	•	animation-delay— задержка перед запуском;
+	•	animation-iteration-count— количество повторений;
+	•	animation-direction— направление воспроизведения;
+	•	animation-timing-function— скорость изменения;
+	•	animation-fill-mode— состояние элемента до и после анимации;
+	•	animation-play-state— запуск или приостановка.
+Для простых переходов также используется свойство transition.
+2. Изложите основные методы создания анимационных эффектов и синтаксис их использования в CSS.
+Основные методы:
+1. Переходы (transition)— плавное изменение CSS-свойства при наступлении события, например наведения курсора.
+button {
+background-color: blue;
+transition: background-color 0.5s;
+}
+button:hover {
+background-color: green;
+}
+2. Анимация через @keyframes— позволяет задавать несколько этапов изменения элемента.
+@keyframes move {
+from { transform: translateX(0); }
+to { transform: translateX(100px); }
+}
+.box { animation: move 2s infinite alternate; }
+3. Приведите пример создания анимационного эффекта, иллюстрирующий один из изложенных методов.
+Пример плавного увеличения блока при наведении:
+<div class="box">Наведи курсор</div>
+.box {
+width: 150px;
+padding: 20px;
+background: lightblue;
+transition: transform 0.4s ease;
+}
+.box:hover { transform: scale(1.2); }
+При наведении курсора срабатывает :hover, а transition обеспечивает плавное изменение масштаба. Свойство transform: scale(1.2) увеличивает элемент на 20%.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №21</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №21</h1>
+    <p>Нажмите на любой пункт списка, чтобы переместить его в конец.</p>
+
+    <label for="newItem">Новый пункт списка:</label>
+    <input id="newItem" type="text" placeholder="Введите текст">
+    <button id="addButton">Добавить пункт</button>
+
+    <ul id="list">
+        <li>Первый элемент</li>
+        <li>Второй элемент</li>
+        <li>Третий элемент</li>
+        <li>Четвёртый элемент</li>
+        <li>Пятый элемент</li>
+    </ul>
+    <div id="result"></div>
+</main>
+
+<script>
+// Перемещение выбранного элемента в конец списка
+const list= document.getElementById("list");
+const result= document.getElementById("result");
+
+list.addEventListener("click", function(event) {
+    if(event.target.tagName ==="LI") {
+        list.appendChild(event.target);
+        result.textContent="Элемент перемещён в конец списка.";
+    }
+});
+
+// Добавление нового элемента
+document.getElementById("addButton").addEventListener("click", function() {
+    const input=document.getElementById("newItem");
+    const text=input.value.trim();
+
+    if(text==="") {
+        result.textContent="Введите текст элемента.";
+        return;
+    }
+
+    const li=document.createElement("li");
+    li.textContent=text;
+    list.appendChild(li);
+    input.value ="";
+    result.textContent="Новый элемент добавлен.";
+});
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 22. Наследование в JavaScript · Случайное число и фон
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Дайте определение понятию «наследование» в JavaScript.
+Наследование — это механизм объектно-ориентированного программирования, позволяющий одному объекту или классу получать свойства и методы другого объекта или класса. Оно обеспечивает повторное использование кода и создание иерархий объектов.
+2. Опишите механизм наследования в JavaScript.
+В JavaScript наследование основано на прототипах. Каждый объект может иметь ссылку на другой объект — свой прототип. Если свойство или метод не найден в самом объекте, JavaScript ищет его в прототипе, затем в прототипе прототипа и так далее до конца цепочки.
+В классах для наследования используется ключевое слово extends, а для вызова конструктора родительского класса — super().
+3. Приведите пример наследования в коде и прокомментируйте, как работает механизм.
+class Animal {
+constructor(name) { this.name = name; }
+speak() { return "Животное издаёт звук"; }
+}
+class Dog extends Animal {
+speak() { return this.name + " лает"; }
+}
+const dog = new Dog("Бим");
+console.log(dog.speak());
+Класс Dog наследует класс Animal с помощью extends. Конструктор родительского класса инициализирует свойство name через super() (в данном примере конструктор дочернего класса не задан, поэтому используется унаследованный конструктор). Метод speak() переопределён в классе Dog. В результате объект получает свойства родителя и собственное поведение.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №22</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №22</h1>
+    <p>Нажмите кнопку для генерации случайного числа.</p>
+
+    <button id="randomButton">Случайное число</button>
+    <div id="result"></div>
+</main>
+
+<script>
+const button= document.getElementById("randomButton");
+const result= document.getElementById("result");
+
+button.addEventListener("click", function() {
+
+    const number=Math.floor(Math.random() *100) +1;
+
+    if(number%2===0) {
+        document.body.style.backgroundColor="lightblue";
+    } else{
+        document.body.style.backgroundColor="lightgreen";
+    }
+
+    result.textContent="Случайное число: "+number+
+        (number%2===0?". Число чётное.":". Число нечётное.");
+});
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 23. Преобразование типов; setTimeout · Кнопка меняет текст
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Назовите виды преобразования типов в JavaScript.
+Основные виды преобразования типов:
+	•	Явное преобразование— выполняется программистом с помощью функций и операторов.
+	•	Неявное преобразование— выполняется JavaScript автоматически при операциях и сравнении значений.
+Часто преобразуются значения в строки, числа и логические значения.
+2. Охарактеризуйте представленные виды преобразования типов в JavaScript.
+Явное преобразованиевыполняется с помощью специальных функций:
+Number("25"); // 25
+String(100); // "100"
+Boolean(1); // true
+parseInt("15px"); // 15
+Неявное преобразованиепроисходит автоматически:
+"5" + 2; // 52
+"5" - 2; // 3
+Оператор +при наличии строки выполняет соединение строк, а оператор -приводит значения к числам. Для сравнения значений с учётом типа рекомендуется использовать строгое равенство ===.
+3. Опишите функцию setTimeout в JavaScript.
+setTimeout()— функция, которая запускает переданный код один раз после указанной задержки в миллисекундах.
+Синтаксис:
+setTimeout(функция, задержка);
+Пример:
+setTimeout(() => { console.log("Сообщение через 2 секунды"); }, 2000);
+Функция не останавливает выполнение остального кода: она планирует выполнение переданного действия на будущее. Для отмены запланированного вызова используется clearTimeout() с идентификатором таймера.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №23</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №23</h1>
+    <p>Нажимайте кнопку, чтобы менять её надпись по кругу.</p>
+
+    <button id="changeButton">Привет</button>
+    <div id="result"></div>
+
+</main>
+
+<script>
+const button= document.getElementById("changeButton");
+const result= document.getElementById("result");
+
+const phrases= ["Привет", "Пока", "Снова привет"];
+letindex= 0;
+
+button.addEventListener("click", function() {
+    index=(index+1) %phrases.length;
+    button.textContent=phrases[index];
+
+    result.textContent="Изменение надписи для пользователя: " +"Текст кнопки изменён.";
+});
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 24. Структура HTML; таблицы · Max/Min в массиве
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Назовите обязательные теги структуры HTML-документа.
+Основные элементы структуры:
+	•	<!DOCTYPE html>— объявление типа документа;
+	•	<html>— корневой элемент;
+	•	<head>— служебная часть;
+	•	<title>— название страницы;
+	•	<body>— отображаемое содержимое.
+Также в <head>обычно указывают кодировку с помощью <meta charset="UTF-8">.
+2. Изложите структуру HTML-документа.
+HTML-документ состоит из двух основных разделов:
+	•	<head>— содержит название страницы, метаданные, подключения CSS и другие служебные сведения;
+	•	<body>— содержит видимое содержимое: текст, заголовки, изображения, таблицы, ссылки, формы и другие элементы.
+Пример:
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Моя страница</title>
+</head>
+<body>
+<h1>Заголовок</h1>
+<p>Текст страницы</p>
+</body>
+</html>
+Такая структура позволяет браузеру правильно интерпретировать и отображать документ.
+3. Опишите назначение и синтаксис HTML-тегов для работы с таблицами.
+Таблицы используются для представления информации в виде строк и столбцов.
+Основные теги:
+	•	<table>— создаёт таблицу;
+	•	<tr>— создаёт строку;
+	•	<td>— обычная ячейка;
+	•	<th>— заголовочная ячейка;
+	•	<caption>— название таблицы;
+	•	<thead>— заголовочная часть;
+	•	<tbody>— основная часть;
+	•	<tfoot>— нижняя часть.
+Пример:
+<table>
+<caption>Список студентов</caption>
+<thead>
+<tr>
+<th>Имя</th>
+<th>Возраст</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Анна</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+Для объединения ячеек используются colspan (объединение по горизонтали) и rowspan (по вертикали). Оформление таблицы выполняется с помощью CSS.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №24</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+<h1>Задание №24</h1>
+<p>Введите ровно 10 чисел через пробел.</p>
+
+<label for="numbers">Массив из 10 чисел:</label>
+<input id="numbers" type="text" placeholder="Например: 4 8 2 9 1 5 7 3 6 10">
+
+<button onclick="processArray()">Обработать массив</button>
+<div id="result"></div>
+
+</main>
+
+<script>
+function processArray() {
+    const value=document.getElementById("numbers").value.trim();
+    const result=document.getElementById("result");
+
+    if(value==="") {
+        result.textContent="Введите числа.";
+        return;
+    }
+    const arr=value.split(/\s+/).map(Number);
+
+    if(arr.length!==10||arr.some(n=>!Number.isFinite(n))) {
+        result.textContent="Необходимо ввести ровно 10 чисел.";
+        return;
+    }
+
+    const max=Math.max(...arr);
+    const min=Math.min(...arr);
+
+    const newArr=arr.map(n=>{
+        if(n===max) return"Max";
+        if(n===min) return"Min";
+        returnn;
+    });
+
+    result.innerHTML=
+        "Исходный массив: "+arr.join(", ") +
+        "<br>Новый массив: "+newArr.join(", ");
+}
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 25. События JS; обработчики · Кнопка-счётчик
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Назовите основные типы событий в JavaScript.
+Основные группы событий:
+	•	Мыши: click, dblclick, mouseover, mouseout, mousemove.
+	•	Клавиатура: keydown, keyup.
+	•	Формы: submit, change, input, focus, blur.
+	•	Окно и документ: load, resize, scroll.
+	•	Буфер обмена: copy, cut, paste.
+	•	Сенсорные события: touchstart, touchend, touchmove.
+2. Опишите способы назначения обработчиков событий.
+Существует три основных способа.
+1. Через HTML-атрибут:
+<button onclick="showMessage()">Нажать</button>
+2. Через свойство объекта:
+button.onclick = function() { alert("Нажатие"); };
+При таком способе новое присваивание заменяет ранее установленный обработчик этого свойства.
+3. Через addEventListener():
+button.addEventListener("click", function() { alert("Нажатие"); });
+Этот способ предпочтителен: он позволяет назначать несколько обработчиков одного события и отдельно управлять их удалением.
+3. Приведите пример обработки события клика и объясните, как работает объект события (event).
+<button id="btn">Нажми</button>
+const button = document.getElementById("btn");
+button.addEventListener("click", function(event) {
+console.log("Кнопка нажата");
+console.log(event.type);
+console.log(event.target); });
+При нажатии на кнопку возникает событие click. Объект event содержит информацию о событии: type— его тип, target— элемент, на котором оно произошло. Также доступны свойства и методы для управления распространением события и поведением браузера, например preventDefault().
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №25</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №25</h1>
+    <p>Нажимайте кнопку. Счётчик будет увеличиваться на единицу.</p>
+
+    <button id="counterButton">0</button>
+    <div id="result">Количество нажатий: 0</div>
+</main>
+
+<script>
+let count= 0;
+
+const button= document.getElementById("counterButton");
+const result= document.getElementById("result");
+
+button.addEventListener("click", function() {
+    count++;
+button.textContent=count;
+
+result.textContent="Количество нажатий: "+count;
+});
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 26. Promise: состояния, then/catch · Промис с задержкой
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Дайте определение понятию «промис» (Promise) в JavaScript.
+Promise — встроенный объект JavaScript, представляющий результат асинхронной операции, который может быть получен сейчас, в будущем или завершиться ошибкой. Промисы позволяют удобно организовывать асинхронный код.
+2. Опишите состояния промиса и синтаксис его создания.
+Промис имеет три состояния:
+	•	pending— ожидание результата;
+	•	fulfilled— успешно выполнен;
+	•	rejected— завершён с ошибкой.
+После перехода в fulfilledили rejectedсостояние промиса уже не изменяется.
+Создание:
+const promise = new Promise((resolve, reject) => { // Асинхронная операция resolve("Успешно"); // reject("Ошибка"); });
+resolve() завершает промис успешно, reject()— с ошибкой.
+3. Приведите пример использования промиса для организации асинхронных вычислений и объясните, как работает цепочка вызовов.
+const promise = new Promise((resolve, reject) => {
+setTimeout(() => { resolve(10); }, 1000); });
+promise .then(result => { console.log("Результат:", result);
+return result * 2; })
+.then(value => { console.log("Удвоенное значение:", value); })
+.catch(error => { console.log("Ошибка:", error); });
+Через секунду промис успешно возвращает число 10. Первый then() получает результат и возвращает 20. Следующий then() получает это значение. Метод catch() обрабатывает ошибку, если она возникла на предыдущих этапах цепочки. Каждый then() возвращает новый промис, что позволяет последовательно выполнять асинхронные действия.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №26</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №26</h1>
+    <p>Введите два числа и задержку в секундах. После ожидания программа вычислит сумму.</p>
+
+    <label for="a">Первое число:</label>
+    <input id="a" type="number" step="any">
+
+    <label for="b">Второе число:</label>
+    <input id="b" type="number" step="any">
+
+    <label for="delay">Задержка (секунды):</label>
+    <input id="delay" type="number" min="0" max="60" step="1" value="2">
+
+    <button onclick="calculate()">Вычислить</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function calculate() {
+    const aValue=document.getElementById("a").value;
+    const bValue=document.getElementById("b").value;
+    const delayValue=document.getElementById("delay").value;
+    const result=document.getElementById("result");
+
+    if(aValue===""||bValue===""||delayValue==="") {
+        result.textContent="Заполните все поля.";
+        return;
+    }
+
+    const a=Number(aValue);
+    const b=Number(bValue);
+    const delay=Number(delayValue);
+
+    if(!Number.isFinite(a) ||!Number.isFinite(b) ||
+        !Number.isInteger(delay) ||delay<0||delay>60) {
+        result.textContent="Проверьте введённые значения.";
+        return;
+    }
+
+    result.textContent="Выполняется вычисление...";
+
+    const promise=newPromise((resolve, reject) =>{
+        setTimeout(() =>{
+            constsum=a+b;
+
+            if(Number.isFinite(sum)) {
+                resolve(sum);
+            } else{
+                reject("Не удалось вычислить сумму.");
+            }
+        }, delay*1000);
+    });
+
+    promise
+        .then(sum=>{
+            result.textContent="Сумма чисел: "+sum;
+        })
+        .catch(error=>{
+            result.textContent="Ошибка: "+error;
+        });
+}
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 27. Узлы DOM; методы поиска · Трёхзначные с цифрой
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Назовите основные узлы объектной модели документа.
+Основные узлы DOM:
+	•	Document— весь HTML-документ;
+	•	Element— HTML-элемент;
+	•	Text— текстовый узел;
+	•	Comment— узел комментария;
+	•	DocumentType— объявление типа документа;
+	•	Attribute— атрибут элемента.
+Узлы образуют иерархическое дерево, в котором элементы могут иметь дочерние и родительские узлы.
+2. Изложите архитектуру объектной модели документа.
+DOM (Document Object Model) — программное представление HTML-документа в виде дерева объектов и узлов.
+В корне находится объект document, внутри него располагается элемент <html>, который содержит <head>и <body>. Внутри элементов находятся другие элементы, текстовые узлы и атрибуты.
+JavaScript обращается к DOM через объект document, чтобы находить, создавать, изменять и удалять элементы. Благодаря этому содержимое страницы может изменяться без полной перезагрузки.
+3. Сравните методы getElementById, querySelector, querySelectorAll по возвращаемому результату и области применения.
+Метод
+Возвращаемый результат
+Применение
+getElementById()
+Один элемент или null
+Поиск по уникальному идентификатору
+querySelector()
+Первый подходящий элемент или null
+Поиск по CSS-селектору
+querySelectorAll()
+Статическая коллекция NodeList
+Получение всех элементов по CSS-селектору
+Пример:
+const title = document.getElementById("title");
+const first = document.querySelector(".item");
+const all = document.querySelectorAll(".item");
+getElementById() удобен для поиска по id, querySelector()— для получения первого элемента по любому CSS-селектору, а querySelectorAll()— для получения всех подходящих элементов. querySelectorAll() возвращает статический список, который не обновляется автоматически при изменении DOM.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №27</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+#numbersGrid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+}
+#numbersGridspan{
+    padding: 4px;
+    background: #e8f0f8;
+    text-align: center;
+}
+    </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №27</h1>
+    <p>Введите цифру от 0 до 9. Программа найдёт все трёхзначные числа с этой цифрой.</p>
+
+    <label for="digit">Искомая цифра:</label>
+    <input id="digit" type="number" min="0" max="9">
+    <button onclick="findNumbers()">Найти числа</button>
+
+    <div id="result"></div>
+
+</main>
+
+<script>
+function findNumbers() {
+    const value=document.getElementById("digit").value;
+    const result=document.getElementById("result");
+
+    if(value===""||!/^[0-9]$/.test(value)) {
+        result.textContent="Введите одну цифру от 0 до 9.";
+        return;
+    }
+
+    let html='<div id="numbersGrid">';
+
+    for(let i=100; i<=999; i++) {
+        if(String(i).includes(value)) {
+            html+="<span>"+i+"</span>";
+        }
+    }
+
+    html+="</div>";
+    result.innerHTML=html;
+}
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 28. Объекты браузера; window · Анаграмма javascript
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Назовите основные объекты браузера (window, document, navigator, location, history).
+Основные объекты BOM:
+	•	window— главное окно браузера;
+	•	document— HTML-документ открытой страницы;
+	•	navigator— сведения о браузере и среде выполнения;
+	•	location— адрес текущей страницы и управление переходами;
+	•	history— история переходов в рамках текущей вкладки.
+2. Опишите назначение и основные возможности объекта window.
+window— глобальный объект браузерной среды, представляющий окно или вкладку браузера. Многие глобальные функции и объекты доступны через него.
+Основные возможности:
+	•	alert()— вывод информационного сообщения;
+	•	confirm()— запрос подтверждения;
+	•	prompt()— ввод данных пользователем;
+	•	setTimeout()— отложенное выполнение функции;
+	•	setInterval()— повторное выполнение функции через интервалы;
+	•	clearTimeout()и clearInterval()— отмена таймеров;
+	•	open()— открытие нового окна или вкладки;
+	•	close()— закрытие окна в разрешённых браузером случаях;
+	•	innerWidth, innerHeight— размеры области просмотра.
+Пример:
+window.alert("Добро пожаловать!");
+3. Объясните, как осуществляется взаимодействие JavaScript с браузером.
+JavaScript взаимодействует с браузером через объектные модели DOM и BOM.
+	•	Через DOM программа изменяет содержимое и оформление HTML-страницы.
+	•	Через BOM программа получает сведения о браузере, управляет адресом страницы, историей переходов, таймерами и окнами.
+Пример:
+document.body.style.backgroundColor = "lightblue";
+console.log(window.innerWidth);
+console.log(location.href);
+В первом случае меняется фон страницы, во втором определяется ширина области просмотра, в третьем выводится адрес текущей страницы. Это позволяет создавать интерактивные веб-приложения, реагирующие на действия пользователя и особенности браузера.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №28</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+
+    <h1>Задание №28</h1>
+    <p>Введите слово или набор букв для проверки анаграммы слова javascript.</p>
+
+    <label for="word">Проверяемая строка:</label>
+    <input id="word" type="text" placeholder="Введите строку">
+
+    <button onclick="checkAnagram()">Проверить</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function normalize(str) {
+    returnstr.toLowerCase().replace(/[^a-z]/g, "").split("").sort().join("");
+}
+
+function checkAnagram() {
+    const value=document.getElementById("word").value.trim();
+    const result=document.getElementById("result");
+
+    if(value==="") {
+        result.textContent="Введите строку.";
+        return;
+    }
+
+    const target=normalize("javascript");
+    const entered=normalize(value);
+
+    const message=entered===target&&entered!==""
+        ?"Строка является анаграммой слова javascript."
+        :"Строка не является анаграммой слова javascript.";
+
+    result.textContent=message;
+
+    const newWindow=window.open("", "_blank", "width=450,height=250");
+
+    if(newWindow) {
+        newWindow.document.write(
+            "<!DOCTYPE html><html lang='ru'><head>"+
+            "<meta charset='UTF-8'><title>Результат проверки</title>"+
+            "</head><body><h2>"+message+"</h2></body></html>"
+        );
+        newWindow.document.close();
+    } else{
+        result.textContent+=" Новое окно заблокировано браузером.";
+    }
+}
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 29. BOM: объектная модель браузера · Числа Фибоначчи
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Дайте определение понятию «объектной модели браузера».
+BOM (Browser Object Model) — объектная модель браузера, предоставляющая JavaScript средства взаимодействия с окном браузера и его возможностями, не ограничиваясь содержимым HTML-документа.
+2. Охарактеризуйте назначение основных глобальных объектов объектной модели браузера.
+Основные объекты BOM:
+	•	window— главное окно браузера, глобальный объект;
+	•	navigator— информация о браузере и платформе;
+	•	location— адрес текущей страницы, переходы и перезагрузка;
+	•	history— управление историей посещений;
+	•	screen— информация об экране устройства;
+	•	document— доступ к содержимому HTML-страницы через DOM.
+Примеры возможностей:
+	•	location.reload()— перезагрузка страницы;
+	•	history.back()— переход на предыдущую страницу;
+	•	navigator.userAgent— строка с информацией о браузере;
+	•	screen.width— ширина экрана.
+3. Обоснуйте необходимость использования объектов BOM при разработке веб-приложений.
+BOM необходима для взаимодействия веб-приложения с возможностями браузера и получения информации о среде выполнения.
+С её помощью можно:
+	•	выполнять переходы и перезагрузку страниц;
+	•	управлять историей навигации;
+	•	получать сведения о браузере и экране;
+	•	использовать таймеры;
+	•	открывать окна и диалоговые сообщения.
+Например, history.back() позволяет вернуться на предыдущую страницу, а location.href— получить текущий адрес или выполнить переход. Следовательно, BOM расширяет возможности веб-приложения за пределы изменения HTML-содержимого.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №29</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+   </style>
+</head>
+<body>
+
+<main>
+    <h1>Задание №29</h1>
+    <p>Введите количество чисел Фибоначчи для вывода.</p>
+
+    <label for="n">Количество чисел N:</label>
+    <input id="n" type="number" min="1" max="78">
+    <button onclick="showFibonacci()">Показать последовательность</button>
+    <div id="result"></div>
+</main>
+
+<script>
+function showFibonacci() {
+    const value=document.getElementById("n").value;
+    const n=Number(value);
+    const result=document.getElementById("result");
+
+    if(value===""||!Number.isInteger(n) ||n<1||n>78) {
+        result.textContent="Введите целое число от 1 до 78.";
+        return;
+    }
+
+    const numbers=[];
+    let a=0;
+    let b=1;
+
+    for(let i=0; i<n; i++) {
+        numbers.push(a);
+
+        const next=a+b;
+        a=b;
+        b=next;
+    }
+
+    result.textContent="Числа Фибоначчи: "+numbers.join(", ");
+}
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 30. Создание объектов; доступ к свойствам · Список цветов
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Назовите способы создания объектов в JavaScript.
+Основные способы создания объектов:
+1. Литерал объекта:
+const user = { name: "Анна", age: 20 };
+2. Конструктор Object:
+const user = new Object(); user.name = "Анна";
+3. Функция-конструктор:
+function User(name) { this.name = name; } const user = new User("Анна");
+4. Классы:
+class User { constructor(name) { this.name = name; } } const user = new User("Анна");
+5. Метод Object.create():
+const user = Object.create(null); user.name = "Анна";
+Литерал удобен для создания отдельного объекта, а классы и конструкторы — для создания объектов с одинаковой структурой.
+2. Объясните способы доступа к свойствам объекта, указав, в каких случаях применяется каждый из способов.
+В JavaScript существуют два основных способа доступа к свойствам объекта.
+Точечная нотация:
+user.name
+Используется, когда имя свойства известно заранее и является допустимым идентификатором.
+Квадратные скобки:
+user["name"]
+Используются, когда имя свойства хранится в переменной, содержит пробелы или специальные символы.
+Также квадратные скобки позволяют динамически выбирать свойство:
+const key = "age"; console.log(user[key]);
+Оба способа позволяют читать и изменять свойства объекта.
+3. Приведите пример создания объекта и обращения к его свойствам, объясните, почему в каждом случае выбрана соответствующая нотация.
+const student = { name: "Иван", age: 20, "group number": "ПО-21" };
+console.log(student.name);
+console.log(student["group number"]);
+const property = "age";
+console.log(student[property]);
+Точечная нотация student.name используется, поскольку имя свойства известно и не содержит пробелов. Квадратные скобки student["group number"] необходимы, так как имя свойства содержит пробел. В выражении student[property] квадратные скобки позволяют обратиться к свойству, имя которого хранится в переменной.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №30</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+     </style>
+</head>
+<body>
+
+<main>
+    <h1id="title">Задание №30</h1>
+    <p>Выберите цвет из выпадающего списка, чтобы изменить цвет заголовка.</p>
+
+    <label for="color">Выберите цвет:</label>
+    <select id="color">
+        <option value="">Выберите цвет</option>
+        <option value="red">Красный</option>
+        <option value="blue">Синий</option>
+        <option value="green">Зелёный</option>
+        <option value="orange">Оранжевый</option>
+        <option value="purple">Фиолетовый</option>
+    </select>
+
+    <div id="result">Цвет заголовка не изменён.</div>
+
+</main>
+
+<script>
+const colorSelect= document.getElementById("color");
+const title= document.getElementById("title");
+const result= document.getElementById("result");
+
+colorSelect.addEventListener("change", function() {
+    const color=colorSelect.value;
+
+    if(color==="") {
+        result.textContent="Выберите цвет.";
+        return;
+    }
+
+    title.style.color=color;
+    result.textContent="Цвет заголовка изменён.";
+});
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 31. Клиентское хранение данных · Случайный цвет квадрата
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Перечислите методы клиентского хранения данных.
+Основные методы хранения данных на стороне клиента:
+	•	Cookies — небольшие данные, которые браузер хранит и отправляет серверу вместе с HTTP-запросами.
+	•	localStorage — хранилище данных, сохраняющихся после закрытия браузера.
+	•	sessionStorage — хранилище данных, существующих в течение сеанса вкладки.
+	•	IndexedDB — браузерная база данных для хранения больших объёмов структурированных данных.
+	•	Cache API — механизм хранения ресурсов приложения, например HTML-, CSS-, JavaScript-файлов и изображений.
+2. Опишите методы клиентского хранения данных по их объёму, времени жизни и области доступности.
+Метод
+Объём
+Время хранения
+Область доступности
+Cookies
+Небольшой, около 4 КБ на cookie
+До срока истечения или удаления
+В пределах домена и настроек cookie; отправляются серверу
+localStorage
+Обычно около 5–10 МБ
+До удаления пользователем или программой
+В пределах одного источника (origin)
+sessionStorage
+Обычно около 5 МБ
+До закрытия вкладки
+В пределах источника и конкретной вкладки
+IndexedDB
+Большой, зависит от браузера и доступного места
+До удаления данных
+В пределах источника
+Cache API
+Зависит от браузера и доступного места
+До удаления кэша
+В пределах источника
+3. Обоснуйте выбор метода хранения данных в зависимости от задачи.
+Метод выбирают исходя из объёма, срока хранения и назначения данных:
+	•	Cookies подходят для хранения идентификаторов сессии и небольших настроек, которые должны передаваться серверу.
+	•	localStorage используют для сохранения темы оформления, языковых настроек и других данных между посещениями сайта.
+	•	sessionStorage подходит для временных данных формы или состояния текущей вкладки.
+	•	IndexedDB выбирают для больших объёмов структурированных данных, например записей, документов и данных офлайн-приложения.
+	•	Cache API применяют для кэширования ресурсов, чтобы ускорить загрузку сайта и обеспечить его работу без постоянного подключения к сети.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №31</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №31</h1>
+    <p>Нажмите кнопку, чтобы изменить цвет квадрата.</p>
+
+    <label for="duration">Длительность перехода (секунды):</label>
+    <input type="number" id="duration" value="1" min="0" max="10" step="0.5">
+
+    <button id="generate">Сгенерировать цвет</button>
+
+    <div id="square"></div>
+    <p id="result">Цвет ещё не сгенерирован.</p>
+</main>
+
+<script>
+    const square= document.getElementById("square");
+    const duration= document.getElementById("duration");
+    const result= document.getElementById("result");
+
+    square.style.width= "150px";
+    square.style.height= "150px";
+    square.style.backgroundColor= "white";
+    square.style.border= "2px solid black";
+
+    document.getElementById("generate").addEventListener("click", function() {
+        consttime=Number(duration.value);
+
+        if(duration.value ===""||!Number.isFinite(time) ||
+            time<0||time>10) {
+            result.textContent="Введите время от 0 до 10 секунд.";
+            return;
+        }
+
+        constcolor="#"+Math.floor(Math.random() *16777215)
+            .toString(16).padStart(6, "0");
+
+        square.style.transition=`background-color ${time}s`;
+        square.style.backgroundColor=color;
+        result.textContent="Новый цвет: "+color;
+    });
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 32. Медиа-запросы CSS · Генератор пароля
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Дайте определение понятию «медиа-запросы» в CSS.
+Медиа-запросы (Media Queries) — это механизм CSS, позволяющий применять разные стили в зависимости от характеристик устройства или окна браузера: ширины и высоты экрана, ориентации, разрешения и других параметров.
+2. Приведите пример использования медиа-запроса для адаптации страницы.
+Пример: при ширине экрана до 600 пикселей уменьшается размер заголовка и меняется цвет фона.
+h1 { font-size: 32px; }
+@media (max-width: 600px) {
+h1 { font-size: 22px; }
+body { background-color: lightyellow; }
+}
+Условие max-width: 600px означает, что стили внутри медиа-запроса применяются при ширине окна не более 600 пикселей.
+3. Объясните, как медиа-запросы обеспечивают адаптивность веб-страницы.
+Медиа-запросы позволяют изменять оформление и расположение элементов в зависимости от размера экрана и характеристик устройства. Например, на компьютере блоки могут располагаться в несколько колонок, а на смартфоне — последовательно друг под другом.
+Это обеспечивает удобное отображение сайта на компьютерах, планшетах и смартфонах без создания отдельных версий страницы.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №32</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №32</h1>
+    <p>Укажите длину пароля (от 4 до 30 символов).</p>
+
+    <label for="length">Длина пароля:</label>
+    <input type="number" id="length" value="8" min="4" max="30">
+
+    <button id="generate">Создать пароль</button>
+    <p id="result">Здесь появится пароль.</p>
+</main>
+
+<script>
+    const lower= "abcdefghijklmnopqrstuvwxyz";
+    const upper= "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const digits= "0123456789";
+    const symbols= "!@#$%^&*";
+
+    document.getElementById("generate").addEventListener("click", function() {
+        const field=document.getElementById("length");
+        const n=Number(field.value);
+        const result=document.getElementById("result");
+
+        if(field.value ===""||!Number.isInteger(n) ||
+            n<4||n>30) {
+            result.textContent="Введите целое число от 4 до 30.";
+            return;
+        }
+
+        const all=lower+upper+digits+symbols;
+        let password=[
+            lower[Math.floor(Math.random() *lower.length)],
+            upper[Math.floor(Math.random() *upper.length)],
+            digits[Math.floor(Math.random() *digits.length)],
+            symbols[Math.floor(Math.random() *symbols.length)]
+        ];
+
+        while(password.length<n) {
+            password.push(all[Math.floor(Math.random() *all.length)]);
+        }
+
+        // Перемешивание символов пароля
+        password.sort(() =>Math.random() -0.5);
+
+        result.textContent="Сгенерированный пароль: "+password.join("");
+    });
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 33. Адаптивная вёрстка · Самый частый символ
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Дайте определение понятию «адаптивная вёрстка».
+Адаптивная вёрстка — это способ создания веб-страниц, при котором их структура и оформление автоматически подстраиваются под размеры и характеристики экрана устройства. Цель — обеспечить удобное отображение и использование сайта на компьютерах, планшетах и смартфонах.
+2. Охарактеризуйте принципы Mobile First и Desktop First в адаптивной вёрстке.
+	•	Mobile First («сначала мобильные») — разработка начинается с оформления для небольших экранов. Затем с помощью медиа-запросов добавляются стили и элементы для планшетов и компьютеров. Такой подход помогает сосредоточиться на главном содержимом.
+	•	Desktop First («сначала компьютеры») — сначала создаётся версия сайта для больших экранов, затем стили адаптируются для планшетов и смартфонов. При уменьшении экрана элементы могут упрощаться или перестраиваться.
+Главное отличие: Mobile First предполагает постепенное расширение возможностей интерфейса, а Desktop First — постепенное упрощение и перестройку.
+3. Приведите пример комбинирования медиа-запросов и относительных единиц для построения отзывчивых интерфейсов.
+Относительные единицы (%, rem, vw) позволяют элементам изменять размеры пропорционально экрану или родительскому элементу. Медиа-запросы изменяют расположение элементов при определённой ширине экрана.
+Пример:
+.container { width: 90%; margin: 0 auto; }
+h1 { font-size: 2rem; }
+.cards { display: flex; gap: 1rem; }
+.card { width: 50%; }
+@media (max-width: 600px) {
+.cards { flex-direction: column; }
+.card { width: 100%; }
+h1 { font-size: 1.5rem; }
+}
+Здесь ширина контейнера задаётся в процентах, размеры шрифта — в rem, а медиа-запрос перестраивает карточки из двух колонок в одну на небольших экранах.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №33</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №33</h1>
+     <form id="textForm">
+        <label for="sourceText">Введите текст:</label>
+        <textarea id="sourceText"rows="5"cols="45"
+                  placeholder="Введите текст..."></textarea>
+        <button type="submit">Найти символ</button>
+    </form>
+
+    <p id="result">Результат появится здесь.</p>
+</main>
+
+<script>
+    document.getElementById("textForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const text=document.getElementById("sourceText").value;
+        const result=document.getElementById("result");
+
+        if(text.trim() ==="") {
+            result.textContent="Введите непустой текст.";
+            return;
+        }
+
+        const symbols=Array.from(text);
+        const counts={};
+
+        for(const char of symbols) {
+            counts[char] =(counts[char] ||0) +1;
+        }
+
+        let maxChar=symbols[0];
+        let maxCount=0;
+
+        for(const char of symbols) {
+            if(counts[char] >maxCount) {
+                maxCount=counts[char];
+                maxChar=char;
+            }
+        }
+
+        result.textContent=
+            `Самый частый символ: "${maxChar}". Количество: ${maxCount}.`;
+    });
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 34. Методы поиска DOM; createElement/appendChild · Изменить div
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Перечислите методы поиска элементов в DOM.
+Основные методы поиска элементов:
+	•	getElementById() — поиск элемента по идентификатору id.
+	•	getElementsByClassName() — поиск элементов по имени класса.
+	•	getElementsByTagName() — поиск элементов по имени тега.
+	•	getElementsByName() — поиск элементов по атрибуту name.
+	•	querySelector() — поиск первого элемента, соответствующего CSS-селектору.
+	•	querySelectorAll() — поиск всех элементов, соответствующих CSS-селектору.
+2. Опишите методы поиска элементов в DOM по их возвращаемому результату и производительности.
+Метод
+Возвращаемый результат
+Особенности
+getElementById()
+Один элемент или null
+Быстрый поиск по уникальному ID
+getElementsByClassName()
+Живая HTMLCollection
+Содержимое коллекции обновляется при изменении DOM
+getElementsByTagName()
+Живая HTMLCollection
+Возвращает элементы с указанным тегом
+getElementsByName()
+NodeList
+Возвращает элементы с заданным атрибутом name
+querySelector()
+Один элемент или null
+Поддерживает CSS-селекторы
+querySelectorAll()
+Статическая NodeList
+Возвращает все совпадения на момент поиска
+Для поиска одного элемента по id удобно использовать getElementById(). Для сложных CSS-селекторов применяют querySelector() и querySelectorAll(). Специализированные методы поиска обычно предпочтительнее, когда известен конкретный тип поиска.
+3. Приведите пример назначения методов appendChild, removeChild, createElement.
+Эти методы используются для динамического изменения структуры HTML-документа:
+	•	createElement() — создаёт новый HTML-элемент.
+	•	appendChild() — добавляет созданный элемент в конец другого элемента.
+	•	removeChild() — удаляет дочерний элемент.
+Пример:
+const list = document.getElementById("list"); // Создаём новый элемент
+const item = document.createElement("li");
+item.textContent = "Новый пункт"; // Добавляем элемент в список
+list.appendChild(item); // Удаляем добавленный элемент
+list.removeChild(item);
+Сначала создаётся элемент списка, затем добавляется в DOM, после чего удаляется. Эти методы позволяют изменять содержимое страницы без её перезагрузки.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №34</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №34</h1>
+
+    <label for="newText">Введите новый текст:</label>
+    <input type="text" id="newText" placeholder="Новый текст">
+
+    <button id="changeButton">Изменить текст</button>
+
+    <div id="message">Исходное содержимое элемента.</div>
+    <p id="result"></p>
+</main>
+
+<script>
+    function changeText() {
+        const input=document.getElementById("newText");
+        const message=document.getElementById("message");
+        const result=document.getElementById("result");
+
+        if(input.value.trim() ==="") {
+            result.textContent="Введите текст.";
+            return;
+        }
+
+        message.textContent=input.value;
+        result.textContent="Содержимое элемента изменено.";
+    }
+
+    document.getElementById("changeButton")
+        .addEventListener("click", changeText);
+</script>
+
+</body>
+</html>
+
+==============================================================================
+ЗАДАНИЕ 35. Семантическая разметка HTML · Добавление книги
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+1. Дайте определение понятию «семантическая разметка HTML».
+Семантическая разметка HTML — это способ построения веб-страницы с использованием тегов, которые отражают смысл и назначение содержимого, а не только его внешний вид. Она помогает браузерам, поисковым системам и вспомогательным технологиям правильно понимать структуру страницы.
+2. Опишите теги семантической разметки.
+Основные семантические теги HTML5:
+	•	<header> — заголовочная часть страницы или раздела.
+	•	<nav> — блок навигационных ссылок.
+	•	<main> — основное уникальное содержимое страницы.
+	•	<section> — тематический раздел документа.
+	•	<article> — самостоятельный материал, например статья, новость или карточка публикации.
+	•	<aside> — дополнительная информация, боковая панель.
+	•	<footer> — нижняя часть страницы или раздела.
+	•	<figure> — самостоятельный иллюстративный материал.
+	•	<figcaption> — подпись к содержимому figure.
+3. Приведите пример типовой структуры веб-страницы с их использованием.
+Пример типовой семантической структуры:
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Мой сайт</title>
+</head>
+<body>
+<header>
+<h1>Название сайта</h1>
+</header>
+<nav>
+<a href="#">Главная</a>
+<a href="#">Новости</a>
+</nav>
+<main>
+<section>
+<h2>Новости</h2>
+<article>
+<h3>Первая новость</h3>
+<p>Текст новости.</p>
+</article>
+</section>
+<aside> Дополнительная информация </aside>
+</main>
+<footer> Контактная информация </footer>
+</body>
+</html>
+В примере <header> содержит заголовок сайта, <nav> — навигацию, <main> — основное содержимое, <section> — тематический раздел, <article> — отдельную новость, <aside> — дополнительную информацию, а <footer> — контактные сведения.
+
+=== ПРАКТИКА (полный код HTML-страницы: HTML + CSS + JavaScript) ===
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание №35</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 30px;
+        }
+        main{
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        h1{ color: #243b64; }
+        input, button{
+            padding: 10px;
+            margin: 6px 0;
+        }
+        button{
+            background: #315b9a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #result{
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f0ff;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+        label{ display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<main>
+    <h1 id="title">Задание №35</h1>
+
+    <label for="bookTitle">Название книги:</label>
+    <input type="text" id="bookTitle" placeholder="Название книги">
+
+    <label for="bookAuthor">Автор:</label>
+    <input type="text" id="bookAuthor" placeholder="Имя автора">
+
+    <button id="addBook">Добавить</button>
+
+    <aside>
+        Количество книг: <span id="counter">0</span>
+    </aside>
+
+    <section id="bookList">
+        <h2>Добавленные книги</h2>
+    </section>
+
+    <p id="result"></p>
+</main>
+
+<script>
+    let count= 0;
+
+    document.getElementById("addBook").addEventListener("click", function() {
+        const title=document.getElementById("bookTitle").value.trim();
+        const author=document.getElementById("bookAuthor").value.trim();
+        const result=document.getElementById("result");
+
+        if(title===""||author==="") {
+            result.textContent="Заполните оба поля.";
+            return;
+        }
+
+        const article=document.createElement("article");
+
+        const heading=document.createElement("h3");
+        heading.textContent=title;
+
+        const paragraph=document.createElement("p");
+        paragraph.textContent="Автор: "+author;
+
+        article.appendChild(heading);
+        article.appendChild(paragraph);
+
+        document.getElementById("bookList").appendChild(article);
+
+        count++;
+        document.getElementById("counter").textContent=count;
+
+        document.getElementById("bookTitle").value ="";
+        document.getElementById("bookAuthor").value ="";
+        result.textContent="Книга добавлена.";
+    });
+</script>
+
+</body>
+</html>

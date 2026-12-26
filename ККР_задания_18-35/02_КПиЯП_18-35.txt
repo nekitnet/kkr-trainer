@@ -1,0 +1,1768 @@
+КОНСТРУИРОВАНИЕ ПРОГРАММ И ЯЗЫКИ ПРОГРАММИРОВАНИЯ (C#)
+Комплексная контрольная работа. Задания 18–35: краткая теория и практика
+================================================================================
+Файл составлен по исходным материалам: «ККР КПиЯП ответы.docx» и «ККР КПиЯП вопросы.docx» (сокращённая версия).
+В каждом задании: только суть теории, задание и код C# (без «вариантов реализации»).
+================================================================================
+
+
+==============================================================================
+ЗАДАНИЕ 18. Regex: управляющие символы · Сотрудник
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Regex — шаблон для поиска и проверки строк (класс `Regex`, например `Regex.IsMatch(s, pattern)`). Метасимволы: `^` начало строки, `$` конец, `\b` граница слова; `.` любой символ кроме `\n`; `[...]` класс символов, `[^...]` отрицание; `\d`/`\D` цифра/не цифра, `\w`/`\W` словесный/не, `\s`/`\S` пробел/не. Квантификаторы: `*` 0+, `+` 1+, `?` 0 или 1, `{n}`, `{n,}`, `{n,m}`; `?` после квантификатора — ленивый режим. Группы `(...)` (захватывающая) и `(?:...)` (нет), `|` — ИЛИ, `\` — экранирование. Пример: `@"^\d{3}-\d{2}-\d{2}$"`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Сотрудник (Employee). Свойства: Name (string), Phone (string), Salary (double, бел. руб.). Проверки: Phone — regex ^\d{3}-\d{2}-\d{2}$ (ххх-хх-хх); Salary > 0. Методы: поиск сотрудников с зарплатой > 3000; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Employee
+{
+    private string _phone;
+    private double _salary;
+
+    public string Name { get; set; }
+
+    public string Phone
+    {
+        get => _phone;
+        set
+        {
+            if (!Regex.IsMatch(value, @"^\d{3}-\d{2}-\d{2}$"))
+            {
+                throw new Exception("Номер телефона должен соответствовать формату xxx-xx-xx.");
+            }
+            _phone = value;
+        }
+    }
+
+    public double Salary
+    {
+        get => _salary;
+        set
+        {
+            if (value <= 0)
+            {
+                throw new Exception("Заработная плата должна быть больше 0.");
+            }
+            _salary = value;
+        }
+    }
+
+    public Employee(string name, string phone, double salary)
+    {
+        Name = name;
+        Phone = phone;
+        Salary = salary;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Сотрудник: {Name} | Телефон: {Phone} | Зарплата: {Salary:F2} бел. руб.");
+    }
+
+    public static List<Employee> FindHighSalaryEmployees(Employee[] employees)
+    {
+return employees
+            .Where(e => e.Salary > 3000)
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Employee[] employees =
+            {
+                new Employee("Иванов И.И.", "123-45-67", 3450.0),
+                new Employee("Петрова А.С.", "298-14-50", 2600.0),
+                new Employee("Сидоров Д.К.", "336-78-90", 4100.0)
+            };
+
+            Console.WriteLine("Все сотрудники:");
+            foreach (Employee emp in employees)
+            {
+                emp.PrintInfo();
+            }
+
+            Console.WriteLine("\nСотрудники с зарплатой больше 3000 бел. руб. (LINQ):");
+            List<Employee> highSalary = Employee.FindHighSalaryEmployees(employees);
+            foreach (Employee emp in highSalary)
+            {
+                emp.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка некорректного номера телефона:");
+            Employee invalidEmp = new Employee("Тестов Т.Т.", "1234567", 2000.0);
+            invalidEmp.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 19. Класс и его члены · Студент (IAverage)
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Класс — ссылочный тип C#, шаблон для создания объектов: объединяет данные и методы. Члены класса: поля (состояние, обычно private), свойства (get/set — контролируемый доступ), конструкторы (инициализация при `new`), методы (поведение), события, индексаторы. Объект (экземпляр) создаётся оператором `new`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Студент. Свойства: Имя (string), оценки за семестр (int[]). Проверки: оценки от 0 до 10. Собственный интерфейс IAverage для расчёта средней оценки. Методы: определение средней оценки за семестр (реализация IAverage); вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+interface IAverage
+{
+    double GetAverage();
+}
+
+class Student : IAverage
+{
+    private int[] _grades;
+
+    public string Name { get; set; }
+
+    public int[] Grades
+    {
+        get => _grades;
+        set
+        {
+            if (value == null || value.Length == 0)
+            {
+                throw new Exception("Массив оценок не должен быть пустым.");
+            }
+
+            foreach (int grade in value)
+            {
+                if (grade < 0 || grade > 10)
+                {
+                    throw new Exception("Оценка должна находиться в диапазоне от 0 до 10.");
+                }
+            }
+
+            _grades = value;
+        }
+    }
+
+    public Student(string name, int[] grades)
+    {
+        Name = name;
+        Grades = grades;
+    }
+
+    public double GetAverage()
+    {
+        return Grades.Average();
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Студент: {Name} | Оценки: {string.Join(", ", Grades)} | Средний балл: {GetAverage()}");
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Student student1 = new Student("Иванов Иван", new int[] { 8, 9, 7, 10 });
+            Student student2 = new Student("Петрова Анна", new int[] { 10, 9, 9, 8 });
+
+            student1.PrintInfo();
+            student2.PrintInfo();
+
+            Console.WriteLine("\nПроверка некорректной оценки:");
+            Student invalidStudent = new Student("Сидоров Олег", new int[] { 7, 12, 6 });
+            invalidStudent.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 20. Принципы ООП · Товар
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Принципы ООП: инкапсуляция — скрытие внутренних данных, доступ только через методы/свойства; наследование — производный класс использует члены базового и расширяет его; полиморфизм — один интерфейс/базовый тип, разное поведение в зависимости от фактического типа (virtual/override, интерфейсы, перегрузка); абстракция — выделение существенных свойств и отбрасывание несущественных деталей.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Товар. Свойства: Название (string), вес (int), цена (double). Проверки: цена и вес неотрицательные. Методы: сортировка товаров по весу; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Product
+{
+    private int _weight;
+    private double _price;
+
+    public string Name { get; set; }
+
+    public int Weight
+    {
+        get => _weight;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Вес товара не может быть отрицательным.");
+            }
+            _weight = value;
+        }
+    }
+
+    public double Price
+    {
+        get => _price;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Цена товара не может быть отрицательной.");
+            }
+            _price = value;
+        }
+    }
+
+    public Product(string name, int weight, double price)
+    {
+        Name = name;
+        Weight = weight;
+        Price = price;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Товар: {Name} | Вес: {Weight} г | Цена: {Price}");
+    }
+
+    public static List<Product> SortByWeight(Product[] products)
+    {
+return products
+            .Where(p => p != null)
+            .OrderBy(p => p.Weight)
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Product[] products =
+            {
+                new Product("Кофе молотый", 500, 18.50),
+                new Product("Шоколад тёмный", 100, 4.20),
+                new Product("Рис длиннозёрный", 900, 3.60)
+            };
+
+            Console.WriteLine("Исходный список товаров:");
+            foreach (Product p in products)
+            {
+                p.PrintInfo();
+            }
+
+            Console.WriteLine("\nТовары, отсортированные по весу (LINQ):");
+            List<Product> sortedProducts = Product.SortByWeight(products);
+            foreach (Product p in sortedProducts)
+            {
+                p.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка некорректной цены:");
+            Product invalidProduct = new Product("Чай зелёный", 200, -5.0);
+            invalidProduct.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 21. Конструктор; наследование · Прямоугольник (virtual)
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Конструктор — специальный метод с именем класса, без возвращаемого типа; вызывается при `new`, инициализирует поля. Может быть несколько конструкторов (перегрузка); если не объявлен — компилятор создаёт конструктор без параметров. В наследнике конструктор базового класса вызывается через `: base(...)` до тела производного. Статический конструктор `static Класс()` — без параметров, вызывается один раз перед первым обращением к статическим членам или созданием экземпляра.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Базовый класс Figure: поле int a, свойство с проверкой a ≥ 0, конструктор с параметром, вывод информации, два virtual-метода — площадь и периметр. Производный класс Rectangle (Прямоугольник): свойство b (int), проверка b > 0, конструктор : base(a), override площади и периметра прямоугольника, вывод информации. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Figure
+{
+    private int _a;
+
+    public int A
+    {
+        get => _a;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Длина стороны 'a' не может быть отрицательной.");
+            }
+            _a = value;
+        }
+    }
+
+    public Figure(int a)
+    {
+        A = a;
+    }
+
+    public virtual double GetArea()
+    {
+        return A * A;
+    }
+
+    public virtual int GetPerimeter()
+    {
+        return 4 * A;
+    }
+
+    public virtual void PrintInfo()
+    {
+        Console.WriteLine($"Фигура: сторона a = {A} | Площадь = {GetArea()} | Периметр = {GetPerimeter()}");
+    }
+}
+
+class Rectangle : Figure
+{
+    private int _b;
+
+    public int B
+    {
+        get => _b;
+        set
+        {
+            if (value <= 0)
+            {
+                throw new Exception("Длина стороны 'b' должна быть положительной (> 0).");
+            }
+            _b = value;
+        }
+    }
+
+    public Rectangle(int a, int b) : base(a)
+    {
+        B = b;
+    }
+
+    public override double GetArea()
+    {
+        return A * B;
+    }
+
+    public override int GetPerimeter()
+    {
+        return 2 * (A + B);
+    }
+
+    public override void PrintInfo()
+    {
+        Console.WriteLine($"Прямоугольник: a = {A}, b = {B} | Площадь = {GetArea()} | Периметр = {GetPerimeter()}");
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Figure fig = new Figure(5);
+            fig.PrintInfo();
+
+            Rectangle rect = new Rectangle(4, 7);
+            rect.PrintInfo();
+
+            Console.WriteLine("\nПроверка некорректного значения стороны b:");
+            Rectangle invalidRect = new Rectangle(4, 0);
+            invalidRect.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 22. Свойство: get и set · Наушники
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Свойство — член класса с аксессорами `get` (чтение) и `set` (запись), управляет доступом к private-полю. Синтаксис: `public Тип Имя { get { return _x; } set { _x = value; } }`; `value` — присваиваемое значение. В `set` можно проверить диапазон и бросить исключение. Авто-свойство: `public Тип Имя { get; set; }`. Сокращённый get: `get => _x;`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Наушники. Свойства: Модель (string), диапазон частот (int), ёмкость аккумулятора (int). Проверки: частота от 10 до 100000; аккумулятор от 50 до 5000. Методы: поиск наушников с максимальным аккумулятором; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Headphones
+{
+    private int _frequencyRange;
+    private int _batteryCapacity;
+
+    public string Model { get; set; }
+
+    public int FrequencyRange
+    {
+        get => _frequencyRange;
+        set
+        {
+            if (value < 10 || value > 100000)
+            {
+                throw new Exception("Диапазон частот должен находиться в пределах от 10 до 100000.");
+            }
+            _frequencyRange = value;
+        }
+    }
+
+    public int BatteryCapacity
+    {
+        get => _batteryCapacity;
+        set
+        {
+            if (value < 50 || value > 5000)
+            {
+                throw new Exception("Ёмкость аккумулятора должна находиться в пределах от 50 до 5000.");
+            }
+            _batteryCapacity = value;
+        }
+    }
+
+    public Headphones(string model, int frequencyRange, int batteryCapacity)
+    {
+        Model = model;
+        FrequencyRange = frequencyRange;
+        BatteryCapacity = batteryCapacity;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Наушники: {Model} | Частота: {FrequencyRange} Гц | Аккумулятор: {BatteryCapacity} мАч");
+    }
+
+    public static List<Headphones> FindMaxBatteryHeadphones(Headphones[] items)
+    {
+        int maxBattery = items.Max(h => h.BatteryCapacity);
+        return items.Where(h => h.BatteryCapacity == maxBattery).ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Headphones[] headphones =
+            {
+                new Headphones("Sony WH-1000XM5", 40000, 1200),
+                new Headphones("JBL Tune 760NC", 20000, 3000),
+                new Headphones("Sennheiser HD 450BT", 22000, 3000)
+            };
+
+            Console.WriteLine("Все модели наушников:");
+            foreach (Headphones h in headphones)
+            {
+                h.PrintInfo();
+            }
+
+            Console.WriteLine("\nНаушники с максимальным аккумулятором (LINQ):");
+            List<Headphones> maxBatteryList = Headphones.FindMaxBatteryHeadphones(headphones);
+            foreach (Headphones h in maxBatteryList)
+            {
+                h.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимой ёмкости аккумулятора:");
+            Headphones invalidHeadphones = new Headphones("Test Model", 20000, 10);
+            invalidHeadphones.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 23. Абстрактный класс · Прямоугольник (abstract)
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Абстрактный класс (`abstract class`) — базовый шаблон, экземпляр создать нельзя (`new` — ошибка), но можно ссылки/указатели на наследников. Абстрактные члены (`abstract` метод или свойство) — без тела, наследник обязан реализовать их с `override`. Класс с хотя бы одним абстрактным членом сам должен быть `abstract`. Может содержать обычные поля, конструкторы и реализованные методы; поддерживает одиночное наследование и реализацию интерфейсов.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Абстрактный класс Figure: свойство int a (длина стороны), два абстрактных метода — площадь и периметр. Производный класс Rectangle (Прямоугольник): свойство b (int), проверка b > 0, конструктор с параметрами, реализация абстрактных методов (периметр и площадь прямоугольника), вывод информации. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+abstract class Figure
+{
+    public abstract int A { get; set; }
+
+    public abstract double GetArea();
+    public abstract int GetPerimeter();
+}
+
+class Rectangle : Figure
+{
+    private int _a;
+    private int _b;
+
+    public override int A
+    {
+        get => _a;
+        set
+        {
+            if (value <= 0)
+            {
+                throw new Exception("Длина стороны 'a' должна быть положительной (> 0).");
+            }
+            _a = value;
+        }
+    }
+
+    public int B
+    {
+        get => _b;
+        set
+        {
+            if (value <= 0)
+            {
+                throw new Exception("Длина стороны 'b' должна быть положительной (> 0).");
+            }
+            _b = value;
+        }
+    }
+
+    public Rectangle(int a, int b)
+    {
+        A = a;
+        B = b;
+    }
+
+    public override double GetArea()
+    {
+        return A * B;
+    }
+
+    public override int GetPerimeter()
+    {
+        return 2 * (A + B);
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Прямоугольник: a = {A}, b = {B} | Площадь = {GetArea()} | Периметр = {GetPerimeter()}");
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Rectangle rect1 = new Rectangle(5, 8);
+            rect1.PrintInfo();
+
+            Figure rect2 = new Rectangle(3, 10);
+            Console.WriteLine($"Фигура (прямоугольник): площадь = {rect2.GetArea()}, периметр = {rect2.GetPerimeter()}");
+
+            Console.WriteLine("\nПроверка недопустимого значения стороны b:");
+            Rectangle invalidRect = new Rectangle(5, -2);
+            invalidRect.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 24. Виртуальный метод · Сотрудник Почасовик
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Виртуальный метод (`virtual`) — метод базового класса с реализацией по умолчанию, который можно переопределить в наследнике (`override`). При вызове через ссылку базового класса на объект наследника выполняется версия фактического типа — динамический полиморфизм. Без override работает базовый вариант. `sealed override` запрещает дальнейшее переопределение. Нельзя сочетать `virtual` со `static`, `private`, `abstract`, `override`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Базовый класс Сотрудник: свойства Name (string), salary (double), конструктор с параметрами, вывод информации, virtual-метод вычисления зарплаты (по умолчанию возвращает 0). Производный класс Почасовик: свойство «количество отработанных дней в месяц» (int), проверка ≥ 0, конструктор : base(...), override зарплаты = количество дней × 20, вывод информации. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Employee
+{
+    private double _salary;
+
+    public string Name { get; set; }
+
+    public double Salary
+    {
+        get => _salary;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Заработная плата не может быть отрицательной.");
+            }
+            _salary = value;
+        }
+    }
+
+    public Employee(string name, double salary)
+    {
+        Name = name;
+        Salary = salary;
+    }
+
+    public virtual double CalculateSalary()
+    {
+        return 0;
+    }
+
+    public virtual void PrintInfo()
+    {
+        Console.WriteLine($"Сотрудник: {Name} | Базовая ставка: {Salary} | Расчётная зарплата: {CalculateSalary()}");
+    }
+}
+
+class HourlyEmployee : Employee
+{
+    private int _workedDays;
+
+    public int WorkedDays
+    {
+        get => _workedDays;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Количество отработанных дней в месяц не может быть отрицательным.");
+            }
+            _workedDays = value;
+        }
+    }
+
+    public HourlyEmployee(string name, double salary, int workedDays) : base(name, salary)
+    {
+        WorkedDays = workedDays;
+    }
+
+    public override double CalculateSalary()
+    {
+        return WorkedDays * 20.0;
+    }
+
+    public override void PrintInfo()
+    {
+        Console.WriteLine($"Сотрудник-почасовик: {Name} | Отработано дней: {WorkedDays} | Зарплата: {CalculateSalary()}");
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Employee emp = new Employee("Иванов И.И.", 1500.0);
+            emp.PrintInfo();
+
+            HourlyEmployee hourlyEmp = new HourlyEmployee("Петрова А.С.", 1200.0, 22);
+            hourlyEmp.PrintInfo();
+
+            Employee polyEmp = new HourlyEmployee("Сидоров Д.К.", 1000.0, 15);
+            Console.WriteLine($"Полиморфный вызов расчёта зарплаты ({polyEmp.Name}): {polyEmp.CalculateSalary()}");
+
+            Console.WriteLine("\nПроверка некорректного количества отработанных дней:");
+            HourlyEmployee invalidEmp = new HourlyEmployee("Тест Т.Т.", 1000.0, -3);
+            invalidEmp.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 25. Интерфейс · Студент (IPrint)
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Интерфейс (`interface IName`) — контракт: набор сигнатур методов, свойств, событий без реализации; класс или структура реализует его. Члены интерфейса public, в классе реализуются как public. Класс наследует один базовый класс, но может реализовать несколько интерфейсов через запятую. Переменная интерфейса может ссылаться на любой объект, реализующий интерфейс (полиморфизм). Имя по соглашению начинается с `I`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Студент. Свойства: Имя (string), оценки за семестр (int[]). Проверки: оценки от 0 до 10. Собственный интерфейс IPrint для вывода данных об объекте. Методы: поиск студентов, у которых есть хотя бы одна десятка; вывод информации (из IPrint). Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+interface IPrint
+{
+    void PrintInfo();
+}
+
+class Student : IPrint
+{
+    private int[] _grades;
+
+    public string Name { get; set; }
+
+    public int[] Grades
+    {
+        get => _grades;
+        set
+        {
+            if (value.Length == 0)
+            {
+                throw new Exception("Массив оценок не должен быть пустым.");
+            }
+
+            foreach (int grade in value)
+            {
+                if (grade < 0 || grade > 10)
+                {
+                    throw new Exception("Оценка должна находиться в диапазоне от 0 до 10.");
+                }
+            }
+
+            _grades = value;
+        }
+    }
+
+    public Student(string name, int[] grades)
+    {
+        Name = name;
+        Grades = grades;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Студент: {Name} | Оценки: {string.Join(", ", Grades)}");
+    }
+
+    public static List<Student> FindStudentsWithTen(Student[] students)
+    {
+return students
+            .Where(s => s.Grades.Any(g => g == 10))
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Student[] students =
+            {
+                new Student("Иванов И.И.", new int[] { 8, 10, 7, 9 }),
+                new Student("Петрова А.С.", new int[] { 6, 7, 8, 9 }),
+                new Student("Сидоров Д.К.", new int[] { 10, 9, 10, 8 })
+            };
+
+            Console.WriteLine("Все студенты:");
+            foreach (Student s in students)
+            {
+                IPrint printable = s;
+                printable.PrintInfo();
+            }
+
+            Console.WriteLine("\nСтуденты, у которых есть хотя бы одна десятка (LINQ):");
+            List<Student> withTens = Student.FindStudentsWithTen(students);
+            foreach (Student s in withTens)
+            {
+                s.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимой оценки:");
+            Student invalidStudent = new Student("Тест Т.Т.", new int[] { 5, 11, 8 });
+            invalidStudent.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 26. Стандартные интерфейсы .NET; IComparable · Сотрудник
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Стандартные интерфейсы .NET: `IComparable`/`IComparable<T>` — сравнение объектов (`CompareTo`) и сортировка по умолчанию; `IComparer`/`IComparer<T>` — внешний компаратор (`Compare`); `IEnumerable`/`IEnumerable<T>` — перебор в `foreach`; `ICloneable` — копирование (`Clone`). `CompareTo(obj)` возвращает `int`: < 0 — текущий меньше, 0 — равны, > 0 — больше.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Сотрудник. Свойства: Имя (string), возраст (int), зарплата (double). Проверки: возраст 0–120; зарплата неотрицательная. Стандартный IComparable для сравнения сотрудников по зарплате. Методы: сортировка сотрудников по зарплате; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Employee : IComparable
+{
+    private int _age;
+    private double _salary;
+
+    public string Name { get; set; }
+
+    public int Age
+    {
+        get => _age;
+        set
+        {
+            if (value < 0 || value > 120)
+            {
+                throw new Exception("Возраст должен находиться в диапазоне от 0 до 120 лет.");
+            }
+            _age = value;
+        }
+    }
+
+    public double Salary
+    {
+        get => _salary;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Размер заработной платы не может быть отрицательным.");
+            }
+            _salary = value;
+        }
+    }
+
+    public Employee(string name, int age, double salary)
+    {
+        Name = name;
+        Age = age;
+        Salary = salary;
+    }
+
+    public int CompareTo(object obj)
+    {
+        return Salary.CompareTo(other.Salary);
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Сотрудник: {Name} | Возраст: {Age} | Зарплата: {Salary} бел. руб.");
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Employee[] employees =
+            {
+                new Employee("Иванов И.И.", 34, 2450.0),
+                new Employee("Петрова А.С.", 27, 1800.0),
+                new Employee("Сидоров Д.К.", 45, 3900.0)
+            };
+
+            Console.WriteLine("Исходный список сотрудников:");
+            foreach (Employee emp in employees)
+            {
+                emp.PrintInfo();
+            }
+
+            Array.Sort(employees);
+            Console.WriteLine("\nСотрудники, отсортированные по заработной плате (IComparable):");
+            foreach (Employee emp in employees)
+            {
+                emp.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимого возраста:");
+            Employee invalidEmp = new Employee("Тест Т.Т.", 130, 1500.0);
+            invalidEmp.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 27. Виды ошибок; try-catch · Заказ
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Виды ошибок: синтаксические — программа не компилируется; времени выполнения (исключения) — деление на 0, null, выход за границы; логические — программа работает, но результат неверный. Конструкция: `try { ... } catch (Тип ex) { ... } catch (Exception ex) { ... } finally { ... }`. При исключении управление переходит в первый подходящий `catch`; `finally` выполняется всегда. После обработки программа продолжает работу.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Заказ. Свойства: Номер (long), стоимость (double), пункт доставки (string). Проверки: стоимость неотрицательная. Методы: поиск заказов с доставкой в Минск; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Order
+{
+    private double _price;
+
+    public long Number { get; set; }
+
+    public double Price
+    {
+        get => _price;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Стоимость заказа не может быть отрицательной.");
+            }
+            _price = value;
+        }
+    }
+
+    public string DeliveryPoint { get; set; }
+
+    public Order(long number, double price, string deliveryPoint)
+    {
+        Number = number;
+        Price = price;
+        DeliveryPoint = deliveryPoint;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Заказ №{Number} | Стоимость: {Price} | Пункт доставки: {DeliveryPoint}");
+    }
+
+    public static List<Order> FindOrdersToMinsk(Order[] orders)
+    {
+return orders
+            .Where(o => o.DeliveryPoint == "Минск")
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Order[] orders =
+            {
+                new Order(1001, 125.50, "Минск"),
+                new Order(1002, 89.00, "Брест"),
+                new Order(1003, 240.00, "Минск")
+            };
+
+            Console.WriteLine("Все заказы:");
+            foreach (Order order in orders)
+            {
+                order.PrintInfo();
+            }
+
+            Console.WriteLine("\nЗаказы с доставкой в Минск (LINQ):");
+            List<Order> minskOrders = Order.FindOrdersToMinsk(orders);
+            foreach (Order order in minskOrders)
+            {
+                order.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимой стоимости заказа:");
+            Order invalidOrder = new Order(1004, -15.0, "Минск");
+            invalidOrder.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 28. Файл: FileAccess и FileMode · Преподаватель
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Файл — именованная последовательность байтов на носителе. `FileAccess`: `Read`, `Write`, `ReadWrite`. `FileMode`: `CreateNew` (новый, ошибка если существует), `Create` (создать/перезаписать), `Open` (открыть существующий), `OpenOrCreate` (открыть или создать), `Append` (дописать в конец), `Truncate` (очистить существующий). Пример: `new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite)`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Преподаватель. Свойства: ФИО (string), учебный предмет (string), количество часов в неделю (double). Проверки: часы от 0 до 45. Методы: сохранение информации об объекте в файл; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Teacher
+{
+    private double _weeklyHours;
+
+    public string FullName { get; set; }
+    public string Subject { get; set; }
+
+    public double WeeklyHours
+    {
+        get => _weeklyHours;
+        set
+        {
+            if (value < 0 || value > 45)
+            {
+                throw new Exception("Количество часов в неделю должно находиться в диапазоне от 0 до 45.");
+            }
+            _weeklyHours = value;
+        }
+    }
+
+    public Teacher(string fullName, string subject, double weeklyHours)
+    {
+        FullName = fullName;
+        Subject = subject;
+        WeeklyHours = weeklyHours;
+    }
+
+    public string GetInfo()
+    {
+        return $"Преподаватель: {FullName} | Предмет: {Subject} | Часов в неделю: {WeeklyHours}";
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine(GetInfo());
+    }
+
+    public void SaveToFile(string filePath)
+    {
+        File.AppendAllText(filePath, GetInfo() + Environment.NewLine);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            string filePath = "teachers.txt";
+
+            Teacher t1 = new Teacher("Иванова Е.П.", "Программирование", 24.5);
+            Teacher t2 = new Teacher("Петров А.С.", "Базы данных", 18.0);
+
+            t1.PrintInfo();
+            t2.PrintInfo();
+
+            t1.SaveToFile(filePath);
+            t2.SaveToFile(filePath);
+
+            Console.WriteLine("\nПроверка недопустимого количества часов:");
+            Teacher invalidTeacher = new Teacher("Сидоров В.К.", "Алгоритмы", 50.0);
+            invalidTeacher.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 29. Сериализация: текст, XML, JSON · Кондиционер
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Сериализация — преобразование объекта в последовательность данных для сохранения или передачи; обратно — десериализация. Текст (`StreamWriter`/`StreamReader`, `File.WriteAllText`/`ReadAllText`) — вручную, без метаданных. XML (`XmlSerializer`) — public-свойства/поля, нужен открытый конструктор без параметров. JSON (`JsonSerializer` из System.Text.Json или `Newtonsoft.Json`) — компактный формат для API и конфигураций, по умолчанию сериализует public-свойства.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Кондиционер. Свойства: Модель (string), обслуживаемая площадь (int), мощность (double). Проверки: площадь 5–500; мощность 1.0–20.0. Методы: сортировка кондиционеров по площади; сохранение данных в файл; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class AirConditioner
+{
+    private int _area;
+    private double _power;
+
+    public string Model { get; set; }
+
+    public int Area
+    {
+        get => _area;
+        set
+        {
+            if (value < 5 || value > 500)
+            {
+                throw new Exception("Обслуживаемая площадь должна находиться в диапазоне от 5 до 500 м².");
+            }
+            _area = value;
+        }
+    }
+
+    public double Power
+    {
+        get => _power;
+        set
+        {
+            if (value < 1.0 || value > 20.0)
+            {
+                throw new Exception("Мощность должна находиться в диапазоне от 1.0 до 20.0 кВт.");
+            }
+            _power = value;
+        }
+    }
+
+    public AirConditioner(string model, int area, double power)
+    {
+        Model = model;
+        Area = area;
+        Power = power;
+    }
+
+    public string GetInfo()
+    {
+        return $"Кондиционер: {Model} | Площадь: {Area} м² | Мощность: {Power:F1} кВт";
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine(GetInfo());
+    }
+
+    public void SaveToFile(string filePath)
+    {
+        File.AppendAllText(filePath, GetInfo() + Environment.NewLine);
+    }
+
+    public static List<AirConditioner> SortByArea(AirConditioner[] conditioners)
+    {
+return conditioners
+            .Where(ac => ac != null)
+            .OrderBy(ac => ac.Area)
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            string filePath = "conditioners.txt";
+
+            AirConditioner[] conditioners =
+            {
+                new AirConditioner("Daikin FTXB35C", 35, 3.5),
+                new AirConditioner("Mitsubishi MSZ-LN50VG", 50, 5.0),
+                new AirConditioner("LG PC09SQ", 25, 2.5)
+            };
+
+            Console.WriteLine("Исходный список кондиционеров:");
+            foreach (AirConditioner ac in conditioners)
+            {
+                ac.PrintInfo();
+            }
+
+            Console.WriteLine("\nКондиционеры, отсортированные по площади (LINQ):");
+            List<AirConditioner> sorted = AirConditioner.SortByArea(conditioners);
+            foreach (AirConditioner ac in sorted)
+            {
+                ac.PrintInfo();
+                ac.SaveToFile(filePath);
+            }
+
+            Console.WriteLine("\nПроверка недопустимой мощности:");
+            AirConditioner invalidAc = new AirConditioner("Test Model", 30, 25.0);
+            invalidAc.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 30. Коллекции; List и массив · Книга
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Обобщённые коллекции (`System.Collections.Generic`): `List<T>`, `Dictionary<TKey,TValue>`, `Queue<T>`, `Stack<T>`, `HashSet<T>` — типобезопасны, без boxing. Необобщённые (`System.Collections`): `ArrayList`, `Hashtable`, `Queue`, `Stack` — хранят `object`, требуют приведения типов. `List<T>` и массив: массив фиксированного размера и легче; `List<T>` динамически меняет размер, есть методы `Add`, `Remove`, `Insert`, `Find`, `Sort`, свойство `Count`. Оба индексируются `[i]` и перебираются `foreach`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Книга. Свойства: Название (string), жанр (string), цена (double). Проверки: цена неотрицательная. Методы: поиск книги по минимальной цене; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Book
+{
+    private double _price;
+
+    public string Title { get; set; }
+    public string Genre { get; set; }
+
+    public double Price
+    {
+        get => _price;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Цена книги не может быть отрицательной.");
+            }
+            _price = value;
+        }
+    }
+
+    public Book(string title, string genre, double price)
+    {
+        Title = title;
+        Genre = genre;
+        Price = price;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Книга: \"{Title}\" | Жанр: {Genre} | Цена: {Price} бел. руб.");
+    }
+
+    public static List<Book> FindCheapestBooks(Book[] books)
+    {
+        double minPrice = books.Min(b => b.Price);
+        return books.Where(b => b.Price == minPrice).ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Book[] books =
+            {
+                new Book("Мастер и Маргарита", "Роман", 28.50),
+                new Book("1984", "Антиутопия", 19.90),
+                new Book("Короткие рассказы", "Проза", 19.90)
+            };
+
+            Console.WriteLine("Все книги:");
+            foreach (Book book in books)
+            {
+                book.PrintInfo();
+            }
+
+            Console.WriteLine("\nКниги с минимальной ценой (LINQ):");
+            List<Book> cheapestBooks = Book.FindCheapestBooks(books);
+            foreach (Book book in cheapestBooks)
+            {
+                book.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимой цены:");
+            Book invalidBook = new Book("Тестовая книга", "Фантастика", -10.0);
+            invalidBook.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 31. Stack: методы и LIFO · Блог
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+`Stack<T>` — LIFO («последним пришёл — первым вышел»): добавление и извлечение только с вершины. `Push(x)` — добавить; `Pop()` — удалить и вернуть вершину (при пустом — исключение); `Peek()` — прочитать вершину без удаления; `TryPop`/`TryPeek` — безопасные варианты. Пример: `var s = new Stack<int>(); s.Push(1); int x = s.Pop();`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Блог. Свойства: Название (string), автор (string), количество постов в неделю (int). Проверки: количество постов неотрицательное. Методы: сортировка блогов по количеству постов; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Blog
+{
+    private int _postsPerWeek;
+
+    public string Title { get; set; }
+    public string Author { get; set; }
+
+    public int PostsPerWeek
+    {
+        get => _postsPerWeek;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Количество постов в неделю не может быть отрицательным.");
+            }
+            _postsPerWeek = value;
+        }
+    }
+
+    public Blog(string title, string author, int postsPerWeek)
+    {
+        Title = title;
+        Author = author;
+        PostsPerWeek = postsPerWeek;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Блог: \"{Title}\" | Автор: {Author} | Постов в неделю: {PostsPerWeek}");
+    }
+
+    public static List<Blog> SortByPostsPerWeek(Blog[] blogs)
+    {
+return blogs
+            .OrderBy(b => b.PostsPerWeek)
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Blog[] blogs =
+            {
+                new Blog("Заметки о C#", "Алексей Смирнов", 4),
+                new Blog("Игры и геймдизайн", "Мария Ковалёва", 2),
+                new Blog("Архитектура ПО", "Дмитрий Волков", 6)
+            };
+
+            Console.WriteLine("Исходный список блогов:");
+            foreach (Blog blog in blogs)
+            {
+                blog.PrintInfo();
+            }
+
+            Console.WriteLine("\nБлоги, отсортированные по количеству постов в неделю (LINQ):");
+            List<Blog> sortedBlogs = Blog.SortByPostsPerWeek(blogs);
+            foreach (Blog blog in sortedBlogs)
+            {
+                blog.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимого количества постов:");
+            Blog invalidBlog = new Blog("Тестовый блог", "Автор", -1);
+            invalidBlog.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 32. Queue: методы и FIFO · Видеоролик
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+`Queue<T>` — FIFO («первым пришёл — первым вышел»): добавление в конец, извлечение из начала. `Enqueue(x)` — в конец; `Dequeue()` — удалить и вернуть из начала; `Peek()` — прочитать начало без удаления; `TryDequeue`/`TryPeek` — безопасные варианты. Пример: `var q = new Queue<int>(); q.Enqueue(1); int x = q.Dequeue();`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Видеоролик. Свойства: Название (string), автор (string), количество просмотров (int). Проверки: количество просмотров неотрицательное. Методы: поиск роликов с максимальным количеством просмотров; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Video
+{
+    private int _views;
+
+    public string Title { get; set; }
+    public string Author { get; set; }
+
+    public int Views
+    {
+        get => _views;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Количество просмотров не может быть отрицательным.");
+            }
+            _views = value;
+        }
+    }
+
+    public Video(string title, string author, int views)
+    {
+        Title = title;
+        Author = author;
+        Views = views;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Видеоролик: \"{Title}\" | Автор: {Author} | Просмотров: {Views}");
+    }
+
+    public static List<Video> FindMostViewedVideos(Video[] videos)
+    {
+        int maxViews = videos.Max(v => v.Views);
+        return videos.Where(v => v.Views == maxViews).ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Video[] videos =
+            {
+                new Video("Разбор LINQ в C#", "CodeLab", 15400),
+                new Video("Ошибки новичков в ООП", "DevNotes", 42800),
+                new Video("Паттерны на примерах", "ArchGuide", 42800)
+            };
+
+            Console.WriteLine("Все видеоролики:");
+            foreach (Video v in videos)
+            {
+                v.PrintInfo();
+            }
+
+            Console.WriteLine("\nВидеоролики с максимальным количеством просмотров (LINQ):");
+            List<Video> topVideos = Video.FindMostViewedVideos(videos);
+            foreach (Video v in topVideos)
+            {
+                v.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимого количества просмотров:");
+            Video invalidVideo = new Video("Тестовый ролик", "Автор", -100);
+            invalidVideo.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 33. Dictionary: ключи и хэш-таблица · Учебный предмет
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+`Dictionary<TKey,TValue>` — коллекция пар «ключ → значение» на основе хэш-таблицы; ключи уникальны, поиск близок к O(1) (хэш-код + `Equals`). `Add(key, value)` — добавить (дубликат ключа — исключение); `dict[key] = value` — добавить или перезаписать; `TryGetValue(key, out value)` — безопасно получить; `ContainsKey(key)` — проверка ключа; `Remove(key)` — удалить. Значения могут повторяться.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Учебный предмет. Свойства: Название (string), количество часов в учебном году (int), есть ли экзамен (bool). Проверки: количество часов неотрицательное. Методы: поиск предметов, по которым есть экзамен; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Subject
+{
+    private int _hoursPerYear;
+
+    public string Name { get; set; }
+
+    public int HoursPerYear
+    {
+        get => _hoursPerYear;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Количество часов в учебном году не может быть отрицательным.");
+            }
+            _hoursPerYear = value;
+        }
+    }
+
+    public bool HasExam { get; set; }
+
+    public Subject(string name, int hoursPerYear, bool hasExam)
+    {
+        Name = name;
+        HoursPerYear = hoursPerYear;
+        HasExam = hasExam;
+    }
+
+    public void PrintInfo()
+    {
+        string examText = HasExam ? "да" : "нет";
+        Console.WriteLine($"Предмет: {Name} | Часов в год: {HoursPerYear} | Экзамен: {examText}");
+    }
+
+    public static List<Subject> FindSubjectsWithExam(Subject[] subjects)
+    {
+return subjects
+            .Where(s => s.HasExam)
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Subject[] subjects =
+            {
+                new Subject("Конструирование программ и языки программирования", 144, true),
+                new Subject("Физическая культура и здоровье", 68, false),
+                new Subject("Технология разработки программного обеспечения", 108, true)
+            };
+
+            Console.WriteLine("Все учебные предметы:");
+            foreach (Subject subj in subjects)
+            {
+                subj.PrintInfo();
+            }
+
+            Console.WriteLine("\nУчебные предметы, по которым есть экзамен (LINQ):");
+            List<Subject> examSubjects = Subject.FindSubjectsWithExam(subjects);
+            foreach (Subject subj in examSubjects)
+            {
+                subj.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимого количества часов:");
+            Subject invalidSubject = new Subject("Тестовый предмет", -10, false);
+            invalidSubject.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 34. LINQ: сортировка OrderBy/ThenBy · Блюдо
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+Сортировка LINQ: `OrderBy(key)` — по возрастанию, `OrderByDescending(key)` — по убыванию; `ThenBy(key)`/`ThenByDescending(key)` — дополнительный ключ для равных значений предыдущего. `ThenBy` применяется только после `OrderBy`; повторный `OrderBy` сбрасывает предыдущую сортировку. `Reverse()` — обратный порядок. Пример: `list.OrderBy(x => x.Price).ThenBy(x => x.Name)`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Блюдо. Свойства: Название (string), цена (double), размер порции в граммах (double). Проверки: цена и размер порции неотрицательные. Методы: сортировка блюд по размеру порции с помощью LINQ; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Dish
+{
+    private double _price;
+    private double _portionSize;
+
+    public string Name { get; set; }
+
+    public double Price
+    {
+        get => _price;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Цена блюда не может быть отрицательной.");
+            }
+            _price = value;
+        }
+    }
+
+    public double PortionSize
+    {
+        get => _portionSize;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Размер порции не может быть отрицательным.");
+            }
+            _portionSize = value;
+        }
+    }
+
+    public Dish(string name, double price, double portionSize)
+    {
+        Name = name;
+        Price = price;
+        PortionSize = portionSize;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Блюдо: \"{Name}\" | Цена: {Price} бел. руб. | Порция: {PortionSize} г");
+    }
+
+    public static List<Dish> SortByPortionSize(Dish[] dishes)
+    {
+return dishes
+            .OrderBy(d => d.PortionSize)
+            .ThenBy(d => d.Price)
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Dish[] dishes =
+            {
+                new Dish("Борщ с пампушками", 8.50, 350),
+                new Dish("Греческий салат", 11.20, 220),
+                new Dish("Котлета по-киевски с пюре", 14.00, 350)
+            };
+
+            Console.WriteLine("Исходный список блюд:");
+            foreach (Dish dish in dishes)
+            {
+                dish.PrintInfo();
+            }
+
+            Console.WriteLine("\nБлюда, отсортированные по размеру порции (LINQ):");
+            List<Dish> sortedDishes = Dish.SortByPortionSize(dishes);
+            foreach (Dish dish in sortedDishes)
+            {
+                dish.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимого размера порции:");
+            Dish invalidDish = new Dish("Тестовое блюдо", 5.0, -50);
+            invalidDish.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
+
+
+==============================================================================
+ЗАДАНИЕ 35. LINQ: фильтрация Where · Самолет
+==============================================================================
+
+=== ТЕОРИЯ ===
+
+`Where(predicate)` — фильтрация элементов по условию; возвращает `IEnumerable<T>` с отложенным выполнением. Условия комбинируются `&&` (И), `||` (ИЛИ), `!` (НЕ); цепочка `.Where(...).Where(...)` сужает выборку. Другие методы: `OfType<T>()`, `Distinct()`, `Take`/`Skip`, `First`/`FirstOrDefault`, `Single`/`SingleOrDefault`. Пример: `items.Where(x => x.Price > 0 && x.InStock)`.
+
+=== ПРАКТИКА (код C#) ===
+
+Задание. Класс: Самолет. Свойства: Наименование (string), пункт назначения (string), количество мест (int). Проверки: количество мест неотрицательное. Методы: поиск самолетов, отправляющихся в Минск, с помощью LINQ; вывод информации об объекте. Требования: свойства с проверками, конструктор с параметрами, throw при недопустимых значениях, демонстрация в Main.
+
+class Airplane
+{
+    private int _seats;
+
+    public string Name { get; set; }
+    public string DeparturePoint { get; set; }
+
+    public int Seats
+    {
+        get => _seats;
+        set
+        {
+            if (value < 0)
+            {
+                throw new Exception("Количество мест не может быть отрицательным.");
+            }
+            _seats = value;
+        }
+    }
+
+    public Airplane(string name, string departurePoint, int seats)
+    {
+        Name = name;
+        DeparturePoint = departurePoint;
+        Seats = seats;
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine($"Самолёт: {Name} | Пункт: {DeparturePoint} | Мест: {Seats}");
+    }
+
+    public static List<Airplane> FindPlanesForMinsk(Airplane[] airplanes)
+    {
+return airplanes
+            .Where(a => a.DeparturePoint == "Минск")
+            .ToList();
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Airplane[] airplanes =
+            {
+                new Airplane("Boeing 737-800", "Минск", 189),
+                new Airplane("Airbus A320", "Варшава", 180),
+                new Airplane("Embraer E195", "Минск", 114)
+            };
+
+            Console.WriteLine("Все самолёты:");
+            foreach (Airplane plane in airplanes)
+            {
+                plane.PrintInfo();
+            }
+
+            Console.WriteLine("\nСамолёты по направлению/пункту «Минск» (LINQ):");
+            List<Airplane> minskPlanes = Airplane.FindPlanesForMinsk(airplanes);
+            foreach (Airplane plane in minskPlanes)
+            {
+                plane.PrintInfo();
+            }
+
+            Console.WriteLine("\nПроверка недопустимого количества мест:");
+            Airplane invalidPlane = new Airplane("Сухой Superjet 100", "Минск", -5);
+            invalidPlane.PrintInfo();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+}
